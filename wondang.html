@@ -279,7 +279,7 @@ button:focus-visible,summary:focus-visible,.ghost:focus-within{outline:2px solid
       영수증 부분만 백석 것을 그대로 옮김 (백석에서 영수증을 고치면 여기도 같이 · store-app/APP.md 「원당」)
    서버  식자재 = 원당 발주 GAS (food_order · 바로 발송 · 연중무휴) · 청소 = 마감 GAS 월간(branch wondang) · 영수증 = 손익 GAS (원당점)
    ══════════════════════════════════════════════════════════ */
-const APP_VERSION = '2026-11-16-w10';
+const APP_VERSION = '2026-11-22-w11';
 const STORE = {
   name: '원당', code: 'wondang', branch: 'wondang', receiptStore: '원당점',
   orderGas: 'https://script.google.com/macros/s/AKfycbzy3T6DOFaOY3u35XY57V2LJQP8mdMU4_NSc85qV8Ww2mr1owqGCGB7qGq8RsdYJYZYYg/exec',
@@ -468,7 +468,7 @@ function rFood(){
 }
 function 미리보기(){
   const ms=문자들(); if(!ms.length) return;
-  openSheet(`<h2>이렇게 보냅니다</h2>${ms.map(m=>`<div class="list" style="margin-bottom:10px"><div class="row"><span class="main"><b>${m.emoji} ${esc(m.supplier)}</b><span class="sub" style="white-space:pre-line">${esc(m.body)}</span></span></div></div>`).join('')}
+  openSheet(`<h2>이렇게 보냅니다</h2>${ms.map(m=>`<div class="list" style="margin-bottom:10px"><div class="row"><span class="main"><b>${m.emoji} ${esc(m.supplier)}${m.supplier==='백석'?' <small class="mut">· 문자 대신 백석 매장앱에 뜹니다</small>':''}</b><span class="sub" style="white-space:pre-line">${esc(m.body)}</span></span></div></div>`).join('')}
     <button class="big-btn" data-act="fsend">보내기</button><button class="big-btn sec" data-act="close">더 담기</button>`);
 }
 async function 보내기(b){

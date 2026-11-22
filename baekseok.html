@@ -210,6 +210,7 @@ nav.tabs .badge{position:absolute;top:5px;left:calc(50% + 8px);width:8px;height:
 .man-bad{margin-top:14px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--beef) 12%,var(--surface));font-size:14px}
 .man-why{margin-top:10px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--warm) 14%,var(--surface));font-size:14px}
 .man-txt{white-space:pre-wrap;font-size:15px;line-height:1.7}
+.hdr-dp{margin-left:auto;margin-right:8px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 12px;font-size:14px;font-weight:700;white-space:nowrap;flex:none}
 .newver{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:40;background:var(--accent);color:#fff;border:0;border-radius:999px;padding:11px 18px;font-weight:700;font-size:15px;box-shadow:0 4px 16px #0003;display:none;white-space:nowrap}
 .newver.show{display:block}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:30;background:var(--char);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%}
@@ -245,6 +246,8 @@ button:focus-visible,summary:focus-visible,.ghost:focus-within{outline:2px solid
 <body>
 <header class="top"><div class="wrap top-in">
   <div class="app-name">장수 매장앱<small id="dateLabel">백석점</small></div>
+  <!-- 🥬 26-11-22 사장님 「대파김치 계산기는 상시 우측 상단에 뜨게끔 고정 (지금은 대파김치 시킨 다음날에만 뜸)」 -->
+  <button class="hdr-dp" data-act="daepa" type="button" aria-label="대파김치 양념 계산">🥬 대파김치</button>
   <span class="demo" id="modePill" title="여기서는 아무것도 보내지 않습니다">미리보기</span>
 </div></header>
 
@@ -272,7 +275,7 @@ button:focus-visible,summary:focus-visible,.ghost:focus-within{outline:2px solid
       문제가 생기면 기존 앱으로 돌아갈 수 있어야 합니다 (사장님 방침 26-10-01).
       서버는 같은 곳·같은 형식을 씁니다.
    ══════════════════════════════════════════════════════════ */
-const APP_VERSION = '2026-11-16-v33';
+const APP_VERSION = '2026-11-22-v34';
 
 /* ── 매장 설정: 원당은 이 덩어리만 바꿔서 만듭니다 ── */
 const STORE = {
@@ -294,6 +297,7 @@ const STORE = {
   meatBranch: 'baeseok',         // ⚠️ 고기 서버는 예전부터 이 철자입니다. 바꾸지 마세요
   closeGas: 'https://script.google.com/macros/s/AKfycbxeauYyGzxWMcPSrpHAidBAnYMuIZW3XqmGg1gTomZfuM7vdmfJl2y-VG1Hk72ohFhTZg/exec',
   orderGas: 'https://script.google.com/macros/s/AKfycbw97e3tDmVYUG4_cDiKQrkNuRhWAJFiUrMQuATAzfy0WEAZwhAPdMryzY-Oa8TGJe2-cg/exec',
+  wondangGas: 'https://script.google.com/macros/s/AKfycbzy3T6DOFaOY3u35XY57V2LJQP8mdMU4_NSc85qV8Ww2mr1owqGCGB7qGq8RsdYJYZYYg/exec',   // 🧂 26-11-22 원당 → 백석 요청 (대파김치)
   // ⚠️ 서버가 이 번호로 문자를 보냅니다 (서버 설정 번호가 한때 전부 사장님 번호였던 사고 이후 같이 보냄)
   phones: {},   // 📞 26-10-15 번호는 발주 서버(스크립트 속성 PHONES_JSON)에만 — 서버가 앱 번호를 안 씀 (문서/20_보안_점검표.md 3-①②)
   receiptStore: '백석점',
@@ -325,13 +329,13 @@ const SUPS = [
     { label:'찬냉장고', items:['새우젓','쌈장','단무지'] },
     { label:'식세기 옆 선반', items:['들기름','매실액','식용유','쌀','국간장','멸치액젓'] },
     { label:'화구 옆 선반', items:['까나리'] },
-    { label:'창고 서랍', items:['토닉워터','롤휴지','연육비닐','지퍼백','물티슈','냅킨','두루마리'] },
+    { label:'창고 서랍', items:['토닉워터','롤휴지','연육비닐','지퍼백','물티슈','테이블티슈','두루마리'] },
     { label:'그 외', items:['세제','청포도','헛개수','키친타올'] },
   ]},
   { key:'사장님', emoji:'👤', items:['국수소스','파장소스','식세기세제','감미','다대기','파랑봉지','흰봉지','부추봉지'] },
   { key:'배달관련', emoji:'🛵', items:['배달봉투','사각용기 소','사각용기 중','반찬용기','기름장용기','전골용기','수저'] },
   { key:'주류', emoji:'🍶', stock:true,
-    목표:{'참이슬후래쉬':3,'카스':3,'처음처럼':2,'새로':1,'진로':1,'참이슬빨뚜':1,'테라':1,'켈리':1,'청하':1},
+    목표:{'참이슬후래쉬':3,'카스':3,'처음처럼':2,'새로':1,'진로':1,'참이슬빨뚜':1,'테라':2,'켈리':1,'청하':1},
     체크만:['일품진로','복분자','매화수'],
     items:['참이슬후래쉬','처음처럼','새로','진로','참이슬빨뚜','카스','테라','켈리','일품진로','복분자','청하','매화수'] },
   { key:'음료수', emoji:'🥤', qty:true, items:['콜라','사이다','제로콜라','파인애플','웰치스포도'] },
@@ -349,7 +353,7 @@ const 발주표 = {
   gr2:[['미락','대파',5]], gr3:[['미락','다진김치',1]], gr4:[['원당','깍두기',1]],
   g6_2:[['미락','고추',1]], g6_3:[['콩나물','콩나물',1]], g6_4:[['네이버','레몬',1]], g6_5:[['네이버','오이',1]],
   gm2:[['미락','양파',1]], gm3:[['네이버','떡',1]],
-  f_fireshow:[['원당','불쇼술',1]], f_grape:[['네이버','청포도',1]], f_gammi:[['사장님','감미',1]], f_tissue:[['네이버','냅킨',1]],
+  f_fireshow:[['원당','불쇼술',1]], f_grape:[['네이버','청포도',1]], f_gammi:[['사장님','감미',1]], f_tissue:[['네이버','테이블티슈',1]],
   f_powder:[['미락','고추가루',1],['네이버','다시다',1]],
 };
 
@@ -571,6 +575,18 @@ function rTabs(){
 
 /* ══════════════ 오늘 ══════════════ */
 function cartQty(sup,item){ const c=S.food.cart[sup+':'+item]; return c&&c.on?(c.qty||1):0; }
+/* 🧂 원당 요청 (26-11-22) — 사장님 「원당에서 백석-대파김치 시키면 문자 대신에 백석 매장통합앱에 뜨게끔 · 몇 요일에 신청했다가 뜨게끔
+     · 그거 보고 가능한 날에 준비해서 보내 주는 식으로」
+   원당 발주 GAS ?action=baekReq (안 보낸 것 · 14일 안) → 오늘 화면 맨 위 카드 · 「원당에 보냄」 → {type:'baek_done', row} 로 끝 표시
+   ⚠️ 보냄을 누른 폰은 바로 숨기고 20초 뒤 서버로 다시 확인 (두 폰이 같이 봄) */
+let 원당요청 = []; const 원당끝 = new Set();
+async function 원당요청읽기(){ if(!LIVE) return; const r=await API.jsonp(STORE.wondangGas,{action:'baekReq'},9000); if(r&&r.ok){ 원당요청=r.items||[]; if(cur==='t-today') rerender(); } }
+function 원당요청카드(){
+  const xs=원당요청.filter(x=>!원당끝.has(x.row)); if(!xs.length) return '';
+  const 요일=d=>{ const m=String(d).match(/(\d\d)\.(\d\d)\.(\d\d)\((.)\)/); return m?`${+m[2]}/${+m[3]}(${m[4]})`:esc(d); };
+  return `<div class="banner warn"><span class="em">🧂</span><div style="flex:1"><b>원당 요청 ${xs.length}건 · 가능한 날 준비해서 보내 주세요</b>
+    ${xs.map(x=>`<div style="display:flex;align-items:center;gap:8px;margin-top:8px"><span style="flex:1">${esc(x.items)}<br><small class="mut">${요일(x.date)} ${esc(x.at||'')} 신청</small></span><button class="chip" data-act="wdone" data-row="${x.row}">원당에 보냄</button></div>`).join('')}</div></div>`;
+}
 function rToday(){
   const el=$('#t-today');
   // ⚠️ 화면은 서버를 기다리지 않습니다. 어제 데이터는 도착하는 대로 채웁니다
@@ -598,7 +614,7 @@ function rToday(){
   ].filter(Boolean);
   const task = (dot,label,sub,tag,cls,goto,mode='')=>`<button class="row" data-tab="${goto}" data-mode="${mode}"><span class="dot ${dot}"></span><span class="main">${label}<span class="sub">${sub}</span></span><span class="tag ${cls}">${tag}</span></button>`;
   const mt = S.meat.sent;
-  el.innerHTML = notifyBanner() + 영수증실패띠() + `
+  el.innerHTML = notifyBanner() + 영수증실패띠() + 원당요청카드() + `
     ${todayRows.length?`<div class="today">
       <div class="today-h">오늘은</div>
       ${todayRows.map(([em,t,sub,act])=>act?`<button class="today-r today-act" data-act="${act}"><span class="em">${em}</span><div style="flex:1"><b>${t}</b>${sub?`<span class="num">${esc(sub)}</span>`:''}</div><span class="go">🧮 계산</span></button>`:`<div class="today-r"><span class="em">${em}</span><div><b>${t}</b>${sub?`<span class="num">${esc(sub)}</span>`:''}</div></div>`).join('')}
@@ -1410,6 +1426,8 @@ document.addEventListener('click', async e=>{
     case 'guide': { const id=b.dataset.id; openSheet(`<h2>${esc(LABEL[id]||id)}</h2>${기준그리기(기준표&&기준표[id])}<button class="big-btn sec" data-act="close">닫기</button>`); break; }
 
     case 'daepa': 대파창(); break;
+    case 'wdone': { const row=+b.dataset.row; if(!confirm('원당에 보냈나요? 「보냄」으로 표시합니다')) break; 원당끝.add(row); rerender(); toast('🧂 원당 요청 — 보냄 표시');
+      API.post(STORE.wondangGas,{type:'baek_done',row}).catch(()=>toast('⚠️ 인터넷이 끊겨 못 보냈을 수 있습니다')); setTimeout(원당요청읽기,20000); break; }
     case 'dpNet': 대파.순=!대파.순; 대파창(); break;
     case 'pushon': turnPushOn(); break;
     case 'close': closeSheet(); break;
@@ -1495,7 +1513,7 @@ if(캐시된어제){ Y=캐시된어제; window.Y=캐시된어제; }
 go('t-today');
 API.yesterday().then(d=>{ Y=d; window.Y=d; rerender(); });
 if(LIVE){
-  readCart(true); loadMonthly(); load기준표(); readMeat(); setTimeout(새버전확인,5000); setTimeout(뒤확인,8000);
+  readCart(true); loadMonthly(); load기준표(); readMeat(); setTimeout(원당요청읽기,2500); setInterval(()=>{ if(document.visibilityState==='visible') 원당요청읽기(); },5*60000); setTimeout(새버전확인,5000); setTimeout(뒤확인,8000);
   setInterval(()=>{ if(document.visibilityState==='visible') 뒤확인(); },60000);
   setInterval(()=>{ if(document.visibilityState==='visible') 새버전확인(); },10*60000);
   setInterval(()=>{ if(document.visibilityState==='visible') readCart(); },15000);
