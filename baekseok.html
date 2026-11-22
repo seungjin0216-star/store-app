@@ -275,7 +275,7 @@ button:focus-visible,summary:focus-visible,.ghost:focus-within{outline:2px solid
       문제가 생기면 기존 앱으로 돌아갈 수 있어야 합니다 (사장님 방침 26-10-01).
       서버는 같은 곳·같은 형식을 씁니다.
    ══════════════════════════════════════════════════════════ */
-const APP_VERSION = '2026-11-22-v34';
+const APP_VERSION = '2026-11-22-v35';
 
 /* ── 매장 설정: 원당은 이 덩어리만 바꿔서 만듭니다 ── */
 const STORE = {
@@ -584,8 +584,8 @@ async function 원당요청읽기(){ if(!LIVE) return; const r=await API.jsonp(S
 function 원당요청카드(){
   const xs=원당요청.filter(x=>!원당끝.has(x.row)); if(!xs.length) return '';
   const 요일=d=>{ const m=String(d).match(/(\d\d)\.(\d\d)\.(\d\d)\((.)\)/); return m?`${+m[2]}/${+m[3]}(${m[4]})`:esc(d); };
-  return `<div class="banner warn"><span class="em">🧂</span><div style="flex:1"><b>원당 요청 ${xs.length}건 · 가능한 날 준비해서 보내 주세요</b>
-    ${xs.map(x=>`<div style="display:flex;align-items:center;gap:8px;margin-top:8px"><span style="flex:1">${esc(x.items)}<br><small class="mut">${요일(x.date)} ${esc(x.at||'')} 신청</small></span><button class="chip" data-act="wdone" data-row="${x.row}">원당에 보냄</button></div>`).join('')}</div></div>`;
+  return `<div class="banner warn"><span class="em">🧂</span><div style="flex:1"><b>원당 요청 ${xs.length}건 · 대파 10단 담으면 미락 발주로 나갑니다</b>
+    ${xs.map(x=>`<div style="display:flex;align-items:center;gap:8px;margin-top:8px"><span style="flex:1">${esc(x.items)}<br><small class="mut">${요일(x.date)} ${esc(x.at||'')} 신청</small></span><button class="chip" data-act="wdone" data-row="${x.row}">🥬 대파 10단 담기</button></div>`).join('')}</div></div>`;
 }
 function rToday(){
   const el=$('#t-today');
@@ -1426,8 +1426,11 @@ document.addEventListener('click', async e=>{
     case 'guide': { const id=b.dataset.id; openSheet(`<h2>${esc(LABEL[id]||id)}</h2>${기준그리기(기준표&&기준표[id])}<button class="big-btn sec" data-act="close">닫기</button>`); break; }
 
     case 'daepa': 대파창(); break;
-    case 'wdone': { const row=+b.dataset.row; if(!confirm('원당에 보냈나요? 「보냄」으로 표시합니다')) break; 원당끝.add(row); rerender(); toast('🧂 원당 요청 — 보냄 표시');
-      API.post(STORE.wondangGas,{type:'baek_done',row}).catch(()=>toast('⚠️ 인터넷이 끊겨 못 보냈을 수 있습니다')); setTimeout(원당요청읽기,20000); break; }
+    /* 🥬 26-11-22 사장님 「원당 요청이 와서 대파 담기를 하면 미락 발주처럼 해 버리면 돼 (대전제인 미락 발주 조건에 따름) · 대파를 10단 시켜서 작업」
+       → 미락 바구니에 대파 10단 (출처 wd_req · 다른 대파와 더해짐) · 보내는 때·휴무·이어 담기는 미락 규칙 그대로 · 요청은 「담음」으로 끝 */
+    case 'wdone': { const row=+b.dataset.row; if(!confirm('미락 바구니에 대파 10단을 담을까요?\n미락 발주 때 같이 나갑니다 (21:50)')) break; 원당끝.add(row); rerender(); toast('🥬 미락 바구니에 대파 10단 담음');
+      API.post(STORE.orderGas,{type:'cart_add',device:DEVICE,items:[{supplier:'미락',item:'대파',qty:'10',src:'wd_req'}]}).catch(()=>toast('⚠️ 인터넷이 끊겨 못 담았을 수 있습니다'));
+      API.post(STORE.wondangGas,{type:'baek_done',row}).catch(()=>{}); setTimeout(()=>{ try{ readCart(true); }catch(e){} },2500); setTimeout(원당요청읽기,20000); break; }
     case 'dpNet': 대파.순=!대파.순; 대파창(); break;
     case 'pushon': turnPushOn(); break;
     case 'close': closeSheet(); break;
