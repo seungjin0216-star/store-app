@@ -206,6 +206,8 @@ button.on .dot{box-shadow:0 0 0 2px var(--bar),0 0 0 4px var(--onT)}
   <button id="tmReset">이 장 시간 0으로</button>
   <hr>
   <button id="share">이 장을 사진으로 내보내기</button>
+  <hr>
+  <small id="ver" style="display:block;color:var(--mute);font-size:12px;padding:4px 8px"></small>
   <button id="clear">이 장 전부 비우기 (되돌리기 됨)</button>
 </div>
 
@@ -233,6 +235,8 @@ window.PF=(function(){function $(e,t,u,x=h=>h){return e*x(.5-t*(.5-u))}function 
 </script>
 <script>
 'use strict';
+// 🔴 고칠 때마다 이 판 이름을 바꿀 것 — 아이패드가 이걸 보고 새 판으로 바꿈 (아래 「새 판 확인」)
+const VER = '26-12-03b';
 // 종이 가로 = 1000 (좌표 단위). 세로는 장마다 늘어남 (p.h · 처음 1414 = A4)
 // 좌표를 이 단위로 저장 → 화면을 돌려도 글씨 자리 그대로
 const LW = 1000, PAGE = 1414, HH = 58;   // HH = 문제 칸 머리줄 높이
@@ -1301,7 +1305,34 @@ let toT = 0;
 function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toT); toT = setTimeout(() => t.classList.remove('show'), 2000); }
 
 /* ── 시작 ─────────────────────────────── */
-document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); else checkVer(); });
+
+/* ── 새 판 확인 ─────────────────────────────
+   26-12-03 사장님 「최신화가 안됨. 껐다 켰는데도」
+   원인: GitHub 가 「10분 동안은 저장해 둔 화면을 써라」(max-age=600)로 보냄 → 올린 뒤 10분 안에 열면 옛 판
+   → 열 때·다시 볼 때 서버의 판 이름(VER)을 저장 없이 물어보고, 다르면 쓴 것 저장 → 저장된 화면을 새로 받아 → 다시 열기
+   ⚠️ 같은 판으로 계속 다시 여는 일이 없게, 한 판에 한 번만 시도 (sessionStorage) */
+let verBusy = false;
+async function checkVer() {
+  if (verBusy || !navigator.onLine) return; verBusy = true;
+  try {
+    const url = location.href.split('#')[0].split('?')[0];
+    const html = await (await fetch(url + '?ver=' + Date.now(), { cache:'no-store' })).text();
+    const m = html.match(/const VER = '([^']+)'/);
+    if (m && m[1] !== VER) {
+      let tried = null; try { tried = sessionStorage.getItem('pp.verTried'); } catch (_) {}
+      if (tried !== m[1]) {
+        try { sessionStorage.setItem('pp.verTried', m[1]); } catch (_) {}
+        if (pen === null) {
+          pauseTimer(); flush();
+          await fetch(url, { cache:'reload' });   // 저장해 둔 화면을 새 판으로 바꿔 둠
+          toast('새 판으로 바꿉니다 · ' + m[1]);
+          setTimeout(() => location.reload(), 700);
+        }
+      }
+    }
+  } catch (_) {} finally { verBusy = false; }
+}
 window.addEventListener('pagehide', flush);
 new ResizeObserver(resize).observe(paper);
 
@@ -1343,6 +1374,8 @@ new ResizeObserver(resize).observe(paper);
   cur = pages.indexOf(MAIN());   // 늘 연습장에서 시작
   renderHeads(); resize(); syncBtns(); tick();
   if (cpos.open) setCalc(true);
+  $('#ver').textContent = '판 ' + VER;
+  setTimeout(checkVer, 1500);
 })();
 </script>
 </body>
