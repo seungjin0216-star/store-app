@@ -268,15 +268,21 @@ const BOOKS = {
     ['21', '재무회계 기타', 13], ['22', '추가문제', 50], ['부록', '재무제표 작성', 0]
   ],
   '원가회계': [],
-  '세법': []
+  '세법': [],
+  // 26-12-03 사장님 「영어공부도 임시로해야함. 오답노트에 토익도 하나 넣어줘. 토익은 단어, 문법 이렇게 나눠줘」
+  //   장 번호가 숫자가 아니면 그 이름 그대로 보여 줌 (부록과 같은 방식) · 토익은 문제 번호 없이도 보낼 수 있음
+  '토익': [['단어', '', 0], ['문법', '', 0]]
 };
 const SUBJ = Object.keys(BOOKS);
 const short = s => s === '세법' ? '세법' : s.slice(0, 2);
 function chOf(q) { const b = BOOKS[q.subj]; return b && q.ch != null ? b[q.ch] : null; }
-function chName(c) { return c[0] === '부록' ? '부록 ' + c[1] : '제' + c[0] + '장 ' + c[1]; }
+const isNo = c => /^\d+$/.test(c[0]);   // 숫자 장(제01장) · 아니면 이름 장(부록 · 단어 · 문법)
+function chName(c) { return ((isNo(c) ? '제' + c[0] + '장 ' : c[0] + ' ') + c[1]).trim(); }
+function chShort(c) { return isNo(c) ? +c[0] + '장' : c[0]; }
+const NO_NUM = new Set(['토익']);   // 문제 번호를 안 물어보는 과목
 function label(q) {
   const c = chOf(q), a = [];
-  if (q.subj) a.push(c ? short(q.subj) + ' ' + (c[0] === '부록' ? '부록' : +c[0] + '장') : q.subj);
+  if (q.subj) a.push(c ? short(q.subj) + ' ' + chShort(c) : q.subj);
   if (q.q) a.push(/\d$/.test(q.q) ? q.q + '번' : q.q);
   return a.join(' · ');
 }
@@ -386,6 +392,7 @@ let sbT = 0;
 //   문제 칸 경계는 「＋ 문제」를 누른 순간 쓴 글씨 바로 아래로 정해짐 → 앞 문제는 다음 머리줄까지로 고정
 function setOff(v) {
   const p = P(), vis = H / scale;
+  if (!p) return;   // 처음 열릴 때 데이터를 읽기 전에 화면 크기 소식이 먼저 오면 건너뜀
   if (p && v + vis > p.h - 300) p.h = Math.ceil((v + vis + PAGE) / 100) * 100;
   offY = Math.min(Math.max(0, v), maxOff());
   paintAll(); placeHeads();
@@ -547,7 +554,7 @@ function syncHead(q) {
   const qb = h.d.querySelector('button.sh-q');
   if (qb) { qb.textContent = q.q ? (/\d$/.test(q.q) ? q.q + '번' : q.q) : '문제 번호'; qb.style.color = q.q ? '' : 'var(--mute)'; }
   const c = chOf(q);
-  h.d.querySelector('.sh-ch span').textContent = q.subj ? short(q.subj) + (c ? ' ' + (c[0] === '부록' ? '부록 ' : +c[0] + '장 ') + c[1] : '') + ' ▾' : '과목·장 ▾';
+  h.d.querySelector('.sh-ch span').textContent = q.subj ? short(q.subj) + (c ? ' ' + (chShort(c) + ' ' + c[1]).trim() : '') + ' ▾' : '과목·장 ▾';
   const w = h.d.querySelector('.sh-w');
   if (w) w.textContent = P().kind === 'main' ? '📤 오답노트로 보내기' : q.sent ? '✓ 보냄 · 또 보내기' : '📤 이 칸 오답노트로';
   const tag = h.d.querySelector('.sh-tag');
@@ -933,7 +940,7 @@ function renderPick() {
   const set = (subj, ch) => { q.subj = subj; q.ch = ch; touch(P()); syncHead(q); closePick(); const t = pickThen; pickThen = null; if (t && subj) setTimeout(t); };
   const book = BOOKS[pickSubj];
   if (!book.length) row('', pickSubj + ' — 목차는 나중에 넣습니다. 과목만 정하기', '', q.subj === pickSubj, () => set(pickSubj, null));
-  book.forEach((c, i) => row(c[0] === '부록' ? '부록' : '제' + c[0] + '장', c[1], c[2] ? c[2] + '문제' : '',
+  book.forEach((c, i) => row(isNo(c) ? '제' + c[0] + '장' : '', isNo(c) ? c[1] : chName(c), c[2] ? c[2] + '문제' : '',
     q.subj === pickSubj && q.ch === i, () => set(pickSubj, i)));
   if (q.subj) row('', '과목·장 비우기', '', false, () => set('', null));
 }
@@ -948,7 +955,7 @@ function sendNote(q, qb) {
   const [y0, y1] = qRange(p, i);
   if (!p.strokes.some(s => s.p[1] >= y0 && (p.kind === 'main' || s.p[1] < y1))) return toast('보낼 글씨가 없습니다');
   if (!q.subj || (BOOKS[q.subj].length && q.ch == null)) { toast('어느 장 문제인지 먼저 골라주세요'); return openPick(q, again); }
-  if (!q.q) { toast('문제 번호를 먼저 적어주세요'); return editNo(q, qb, again); }
+  if (!q.q && !NO_NUM.has(q.subj)) { toast('문제 번호를 먼저 적어주세요'); return editNo(q, qb, again); }
   pauseTimer(); sel = null;
   const n = makeNote(p, i, p.kind === 'main');
   pages.push(n); touch(n);
@@ -1103,7 +1110,7 @@ function renderList() {
     b.onclick = () => { lv.ch = ch; renderList(); };
     rows.append(b);
   };
-  book.forEach((c, i) => row(c[0] === '부록' ? '부록' : '제' + c[0] + '장', c[1], inSubj.filter(w => w.q.ch === i).length, c[2], i));
+  book.forEach((c, i) => row(isNo(c) ? '제' + c[0] + '장' : '', isNo(c) ? c[1] : chName(c), inSubj.filter(w => w.q.ch === i).length, c[2], i));
   const loose = inSubj.filter(w => w.q.ch == null).length;
   if (loose) row('', '장 안 정한 것', loose, 0, null);
   g.append(rows);
