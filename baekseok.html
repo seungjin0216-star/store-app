@@ -275,7 +275,7 @@ button:focus-visible,summary:focus-visible,.ghost:focus-within{outline:2px solid
       문제가 생기면 기존 앱으로 돌아갈 수 있어야 합니다 (사장님 방침 26-10-01).
       서버는 같은 곳·같은 형식을 씁니다.
    ══════════════════════════════════════════════════════════ */
-const APP_VERSION = '2026-11-22-v35';
+const APP_VERSION = '2026-12-03-v36';
 
 /* ── 매장 설정: 원당은 이 덩어리만 바꿔서 만듭니다 ── */
 const STORE = {
@@ -1117,7 +1117,7 @@ function rRcpt(){
   $('#t-rcpt').innerHTML = 영수증실패띠() + `
     ${API.RECEIPT_LIVE?'':'<div class="banner warn"><span class="em">👀</span><div><b>미리보기 화면</b><span>여기서는 실제로 안 올라갑니다. 깃허브 주소로 열면 바로 올라갑니다</span></div></div>'}
     <h2>① 사진으로 올릴 것</h2><p class="hint">누르면 바로 카메라가 열립니다. 여러 장도 됩니다.</p>
-    <div class="doc-grid">${DOC_TYPES.map(([v,e,l,s])=>`<label class="doc ${R.doc===v?'sel':''}"><input type="file" accept="image/*" multiple data-act="rcpt" data-v="${v}" hidden><span class="e">${e}</span><b>${l}</b>${s?`<small>${s}</small>`:''}</label>`).join('')}</div>
+    <div class="doc-grid">${DOC_TYPES.map(([v,e,l,s])=>`<label class="doc ${R.doc===v?'sel':''}" for="pick-${v}"><span class="e">${e}</span><b>${l}</b>${s?`<small>${s}</small>`:''}</label>`).join('')}</div>
     ${R.queue.length?`<h3>올릴 목록</h3><div class="list">${R.queue.map((q,i)=>`<div class="row">${q.thumb?`<img class="thumb" src="${q.thumb}" alt="">`:'<span class="thumb" style="display:inline-block;background:var(--line)"></span>'}<span class="main">${DOC_TYPES.find(d=>d[0]===q.docType)[2]}<span class="sub">${esc(q.fname)}</span>${q.err?`<span class="qerr">${esc(q.err)}</span>`:''}</span><span aria-label="${q.status}">${qIcon(q.status)}</span>${q.status==='대기'&&!R.running?`<button class="icon-btn" data-act="rdel" data-i="${i}" aria-label="빼기">✕</button>`:''}${q.status==='오류'&&q.b64&&!R.running?`<button class="icon-btn" data-act="rretry" data-i="${i}">다시</button>`:''}</div>`).join('')}</div>
       <button class="big-btn" data-act="rsubmit" ${(waiting||준비)&&!R.running?'':'disabled'}>${R.running?'올리는 중… (다른 탭으로 가도 됩니다)':준비&&!waiting?`사진 준비 중… (${준비}장)`:`모두 제출하기 (${waiting}장)${준비?` · ${준비}장 준비 중`:''}`}</button>`:''}
 
@@ -1477,6 +1477,12 @@ document.addEventListener('input', e=>{
   if(e.target.id==='rDate'){ R.date=e.target.value; $('#rDirBtn').disabled=!(R.dir&&numAmt()>0&&R.date); }
   if(e.target.id==='rMemo'){ R.memo=e.target.value; }
 });
+
+/* 📷 26-12-03 사장님 「영수증 올릴 때 가끔 처음 사진을 올렸지만 대기열에 안 뜨고 한 번 더 올릴 때 비로소 들어감 · 찍자마자 바로 대기열에 반드시」
+   원인: 화면이 15~30초마다 저절로 다시 그려짐(바구니·월간 체크) → 카메라를 열어 둔 사이 사진 받는 칸(input)이 새것으로 바뀌어
+         찍은 사진이 떨어져 나간 옛 칸으로 들어가 change 가 문서까지 안 올라옴 (두 번째는 그 사이 안 그려져서 됨)
+   → 사진 받는 칸을 다시 그려지지 않는 body 맨 끝에 한 번만 만들고, 화면의 칸(label)은 for= 로 가리키기만 */
+document.body.insertAdjacentHTML('beforeend', `<div id="pickers" hidden>${DOC_TYPES.map(([v])=>`<input type="file" accept="image/*" multiple id="pick-${v}" data-act="rcpt" data-v="${v}">`).join('')}</div>`);
 
 /* ── 시작: 화면은 바로 띄우고, 어제 데이터는 뒤에서 채웁니다 ── */
 if(LIVE) $('#modePill').remove();
