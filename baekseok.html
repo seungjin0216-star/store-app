@@ -275,7 +275,7 @@ button:focus-visible,summary:focus-visible,.ghost:focus-within{outline:2px solid
       문제가 생기면 기존 앱으로 돌아갈 수 있어야 합니다 (사장님 방침 26-10-01).
       서버는 같은 곳·같은 형식을 씁니다.
    ══════════════════════════════════════════════════════════ */
-const APP_VERSION = '2026-12-03-v36';
+const APP_VERSION = '2026-12-06-v37';
 
 /* ── 매장 설정: 원당은 이 덩어리만 바꿔서 만듭니다 ── */
 const STORE = {
@@ -1224,14 +1224,73 @@ function 올림갱신(){ const o=$('#upOv'); if(!o||!o.classList.contains('show'
 async function runQueue(){
   R.autoSend = true;   // 아직 준비 중인 사진도 준비되면 바로 보냄
   if(R.running) return;
-  R.running=true; rerender(); 올림창(true);
+  R.running=true; rerender(); if(!R.조용히 && !꼭창) 올림창(true);
   const 할것=()=>R.queue.find(q=>q.status==='대기'&&q.b64);
   const 일꾼=async()=>{ let q; while((q=할것())) await 한장(q); };
   await Promise.all([일꾼(),일꾼()]);   // 두 장씩
-  R.running=false; rerender(); 올림창(false);
-  const n=R.queue.filter(q=>q.status==='완료').length; if(n) toast(`✅ 영수증 ${n}장 보냄. 새벽에 자동 분석됩니다`);
+  R.running=false; rerender(); if(!R.조용히 && !꼭창) 올림창(false); R.조용히=false;
+  const n=R.queue.filter(q=>q.status==='완료').length; if(n && !꼭창) toast(`✅ 영수증 ${n}장 보냄. 새벽에 자동 분석됩니다`);
   if(!R.queue.some(q=>q.status==='준비중')) R.autoSend=false;
   setTimeout(뒤확인,25000);
+}
+
+/* ══════════════ 💰 마감정산서 올릴 때 현금 확인 (26-12-06 v37) ══════════════
+   사장님: 「체크리스트를 완전히 다 완료시켜야 하는데 실제로 완료까지 않고 보조용으로 쓰는 경우가 많아 → 영수증 분석기 라인으로」
+          「마감정산서 사진을 올렸을 때 지금의 로딩 대신에 카드가 뜸 · 현금매출이 있었나? O / X
+           O 클릭 시 현금과 계좌이체 각각 숫자를 넣는 칸 · 공백이면 안 들어왔다고 판단
+           이후 (X 도 마찬가지) 무조건 우측에 10만원으로 시재를 맞추고 필요한 현금들 보내게끔
+           (만원·오천원·천원 각각 다이얼로 · 다이얼에 손대지 않는 부분은 필요없음)」
+          「마감정산서 사진을 올리면 반드시 카드를 바로 띄워서 체크하게끔 (동시에 백에서는 영수증을 올리면 됨)」
+   보내는 곳 (서버는 안 고침 — 옛 v1 길을 그대로 씀)
+     마감 GAS action=settle (v 없음) → 마감정산 탭 + 손익 「현금확인」 탭 [영업일 · 실제현금 · 계좌이체]
+     필요한 현금 > 0 → 마감 GAS action=cash (옛 시재 부족 문자·메일 그대로)
+     사장앱 staffevent type=cashcard → 사장님 폰 알림 (장 수까지)
+   🔴 날짜: 오후 3시 전에 올리면 「어제 마감」 · 그 뒤면 「오늘 마감」 — 카드 맨 위에서 바꿀 수 있음
+   ⚠️ 이 카드는 겉을 눌러도 안 닫힘 (꼭창) — 사장님 「반드시」 */
+let 꼭창=false, CC=null;
+const 현금날 = ()=>{ const d=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Seoul'})); if(d.getHours()<15) d.setDate(d.getDate()-1); return d; };
+const 날키 = d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const 날말 = k=>`${+k.slice(5,7)}/${+k.slice(8)}`;
+function 현금카드(){
+  const d=현금날(), 어제=new Date(d); 어제.setDate(d.getDate()-1);
+  CC={day:날키(d), 다른날:[날키(d),날키(어제)], money:null, cash:'', xfer:'', b:{10000:0,5000:0,1000:0}};
+  꼭창=true; 현금1();
+}
+function 날줄(){ return `<div style="display:flex;gap:6px;margin-bottom:6px">${CC.다른날.map(k=>`<button class="big-btn ${CC.day===k?'':'sec'}" style="margin:0;padding:7px;font-size:14px" data-act="ccday" data-v="${k}">${날말(k)} 마감</button>`).join('')}</div>`; }
+function 현금1(){
+  const 됨=localStorage.getItem('cc-'+STORE.code+'-'+CC.day);
+  openSheet(`${날줄()}<h2>💰 ${날말(CC.day)} 현금매출이 있었나요?</h2><p class="hint">사진은 뒤에서 올라가고 있습니다. 현금이나 <b>계좌이체</b>로 받은 돈이 있었는지 골라 주세요.${됨?`<br>✅ ${esc(됨)}에 이미 적었습니다 — 다시 적으면 새 것으로 봅니다`:''}</p>
+    <div class="two"><button class="big-btn" data-act="ccm" data-v="Y">O 있었음</button><button class="big-btn sec" data-act="ccm" data-v="N">X 없었음</button></div>
+    ${됨?'<button class="link-btn" data-act="ccskip">이미 적었음 — 닫기</button>':''}`);
+}
+function 현금2(){
+  openSheet(`${날줄()}<h2>💵 받은 돈을 적어 주세요</h2><p class="hint">없는 칸은 <b>비워 두면</b> 「안 들어옴」으로 봅니다.</p>
+    <label class="hint" for="ccCash">현금</label><input class="field num" id="ccCash" inputmode="numeric" placeholder="현금 (원)" value="${원글(CC.cash)}" style="text-align:right;font-size:22px">
+    <label class="hint" for="ccXfer" style="display:block;margin-top:10px">🏦 계좌이체</label><input class="field num" id="ccXfer" inputmode="numeric" placeholder="계좌이체 (원)" value="${원글(CC.xfer)}" style="text-align:right;font-size:22px">
+    <button class="big-btn" data-act="ccnext">다음 — 시재 맞추기</button>
+    <button class="link-btn" data-act="ccback">처음으로</button>`);
+}
+function 현금3(){
+  const 합=Object.entries(CC.b).reduce((a,[k,n])=>a+k*n,0), 줄=(k,말)=>`<div class="cashrow"><b>${말}</b><span class="qty"><button data-act="ccb" data-k="${k}" data-d="-1" aria-label="${말} 빼기">−</button><output class="num">${CC.b[k]}장</output><button data-act="ccb" data-k="${k}" data-d="1" aria-label="${말} 더하기">+</button></span></div>`;
+  openSheet(`<h2>🪙 시재 ${won(STORE.cashBase)} 맞추기</h2><p class="hint">돈통 <b>오른쪽</b>을 ${won(STORE.cashBase)}으로 맞춰 주세요. 채우려면 <b>더 필요한 돈</b>만 눌러 주세요. 안 누른 것은 「필요 없음」입니다.</p>
+    ${줄(10000,'만원')}${줄(5000,'오천원')}${줄(1000,'천원')}
+    <div class="cashsum num">${합?won(합)+' 필요':'필요한 돈 없음 · 시재 맞음'}</div>
+    <button class="big-btn" data-act="ccsend" ${합?'style="background:var(--beef)"':''}>${합?'보내기 — 사장님께 알림':'시재 맞음 — 보내기'}</button>
+    <button class="link-btn" data-act="ccback2">앞으로</button>`);
+}
+function 현금보내기(){
+  const 숫=v=>+String(v||'').replace(/[^0-9]/g,'')||0, c=CC.money==='Y'?숫(CC.cash):0, x=CC.money==='Y'?숫(CC.xfer):0;
+  const 합=Object.entries(CC.b).reduce((a,[k,n])=>a+k*n,0), 장=[[10000,'만원'],[5000,'오천원'],[1000,'천원']].filter(([k])=>CC.b[k]).map(([k,m])=>`${m} ${CC.b[k]}장`).join(' · ');
+  const day=CC.day; 꼭창=false; closeSheet();
+  try{ localStorage.setItem('cc-'+STORE.code+'-'+day, hhmm()); }catch(e){}
+  toast(합?`✅ 보냈습니다 · ${장} 필요`:'✅ 보냈습니다 · 시재 맞음');
+  if(R.running) 올림창(true);   // 아직 올라가는 중이면 그때 대기 화면
+  (async()=>{
+    await API.post(STORE.closeGas,{action:'settle',date:day,cashSales:c,transfer:x,short:합,device:DEVICE+' · 영수증카드',branch:STORE.branch});
+    if(합>0) await API.post(STORE.closeGas,{action:'cash',date:day,short:합,device:DEVICE,branch:STORE.branch});
+  })().catch(()=>toast('⚠️ 인터넷이 끊겨 현금 기록이 못 갔을 수 있습니다. 사장님께 알려 주세요'));
+  if(LIVE) fetch(STORE.pushApi+'?a=staffevent',{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({code:STORE.code,type:'cashcard',device:DEVICE,day,money:CC.money,cash:c,xfer:x,need:합,bills:장})}).catch(()=>{});
+  CC=null;
 }
 
 /* ══════════════ 🥬 대파김치 양념 계산 (26-10-23) ══════════════
@@ -1310,7 +1369,7 @@ function drawPad(title){
 
 /* ══════════════ 누르기 ══════════════ */
 document.addEventListener('click', async e=>{
-  if(e.target.id==='ov'){ closeSheet(); return; }
+  if(e.target.id==='ov'){ if(!꼭창) closeSheet(); return; }
   const b=e.target.closest('button'); if(!b) return;
   const a=b.dataset.act;
   if(b.dataset.tab){ go(b.dataset.tab,b.dataset.mode); if(b.dataset.tab==='t-meat'||b.dataset.tab==='t-today') readMeat(); return; }
@@ -1396,7 +1455,7 @@ document.addEventListener('click', async e=>{
       openSheet(`<h2>무엇이 떨어졌습니까?</h2><div class="list">${rows.map((r,i)=>`<button class="row" data-act="tocart2" data-id="${id}" data-i="${i}"><span class="main">${r[1]}<span class="sub">${r[0]}</span></span></button>`).join('')}<button class="row" data-act="tocart2" data-id="${id}" data-i="all"><span class="main">둘 다</span></button></div><button class="link-btn" data-act="close">닫기</button>`); break; }
     case 'tocart2': { const id=b.dataset.id, rows=발주표[id]; closeSheet(); cartAdd(id, b.dataset.i==='all'?rows:[rows[+b.dataset.i]]); break; }
     case 'mck': { const id=b.dataset.id; S.monthly.checks[id]=S.monthly.checks[id]?null:`${BD.getMonth()+1}/${BD.getDate()}`; save(); rerender(); API.post(STORE.closeGas,{action:'toggleMonthly',month:MONTH_KEY,itemId:id,checked:!!S.monthly.checks[id]}); break; }
-    case 'closedone': sheetCash(); break;
+    case 'closedone': finishClose(null); break;   // 💰 26-12-06 v37 현금·시재는 영수증 탭 「마감정산서」 올릴 때로 옮김 (sheetCash 는 남겨 둠)
     case 'cfMoney': CF.money=b.dataset.v; if(CF.money==='Y') 남은현금창(); else finishClose(CF.short); break;
     case 'cfXfer': { const x=$('#cfPile'); if(x) CF.pile=x.value.replace(/[^0-9]/g,''); CF.xfer=b.dataset.v; 남은현금창(); break; }
     case 'cfDone': { const x=$('#cfPile'); if(x) CF.pile=x.value.replace(/[^0-9]/g,''); if(CF.pile===''||CF.xfer==null){ toast('남은 현금과 계좌이체 여부를 채워 주세요'); break; } finishClose(CF.short); break; }
@@ -1413,7 +1472,15 @@ document.addEventListener('click', async e=>{
     case 'rdel': R.queue.splice(+b.dataset.i,1); rerender(); break;
     case 'rretry': { const q=R.queue[+b.dataset.i]; if(q){ q.status='대기'; q.err=''; } runQueue(); break; }
     case 'rfailok': lsSet(FAILED,[]); rerender(); break;
-    case 'rsubmit': runQueue(); break;
+    case 'ccday': CC.day=b.dataset.v; (CC.money==='Y'?현금2:현금1)(); break;
+    case 'ccm': CC.money=b.dataset.v; CC.money==='Y'?현금2():현금3(); break;
+    case 'ccnext': { CC.cash=($('#ccCash')||{}).value||''; CC.xfer=($('#ccXfer')||{}).value||''; 현금3(); break; }
+    case 'ccback': 현금1(); break;
+    case 'ccback2': CC.money==='Y'?현금2():현금1(); break;
+    case 'ccb': { const k=b.dataset.k; CC.b[k]=Math.max(0,CC.b[k]+ +b.dataset.d); 현금3(); break; }
+    case 'ccsend': 현금보내기(); break;
+    case 'ccskip': 꼭창=false; CC=null; closeSheet(); if(R.running) 올림창(true); break;
+    case 'rsubmit': if(R.queue.some(q=>q.docType==='마감정산서'&&['대기','준비중'].includes(q.status))){ R.조용히=true; runQueue(); 현금카드(); } else runQueue(); break;
     case 'rdir': R.dir=b.dataset.v; R.memo=''; rerender(); break;
     case 'rdirect': { const amt=numAmt(); if(!(R.dir&&amt>0&&R.date)||b.disabled) break; b.disabled=true;
       const dir=R.dir, date=R.date, memo=R.memo, sig='direct:'+[dir,amt,date,memo].join('|');
@@ -1450,7 +1517,7 @@ document.addEventListener('click', async e=>{
       toast('취소했습니다'); setTimeout(휴무읽기,4000); break; }
   }
 });
-document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeSheet(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && !꼭창) closeSheet(); });
 document.addEventListener('change', async e=>{
   if(e.target.dataset.act!=='rcpt') return;
   R.doc = e.target.dataset.v;
@@ -1469,6 +1536,7 @@ document.addEventListener('change', async e=>{
   }
 });
 document.addEventListener('input', e=>{
+  if((e.target.id==='ccCash'||e.target.id==='ccXfer')&&CC){ e.target.value=원글(e.target.value); CC[e.target.id==='ccCash'?'cash':'xfer']=e.target.value; return; }
   if(e.target.id==='cfPile'){ e.target.value=원글(e.target.value); CF.pile=e.target.value.replace(/[^0-9]/g,''); const d=document.querySelector('[data-act="cfDone"]'); if(d){ const 됨=CF.pile!==''&&CF.xfer!=null; d.disabled=!됨; d.textContent=됨?'마감 완료':'남은 현금 · 계좌이체 여부를 채워 주세요'; } return; }
   if(e.target.id==='rAmt'){ const el=e.target, back=el.value.length-el.selectionStart, n=el.value.replace(/[^0-9]/g,'');
     el.value=n?Number(n).toLocaleString('ko-KR'):''; R.amt=el.value; const p=Math.max(0,el.value.length-back); try{el.setSelectionRange(p,p);}catch(_){}
