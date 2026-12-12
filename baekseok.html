@@ -275,7 +275,7 @@ button:focus-visible,summary:focus-visible,.ghost:focus-within{outline:2px solid
       문제가 생기면 기존 앱으로 돌아갈 수 있어야 합니다 (사장님 방침 26-10-01).
       서버는 같은 곳·같은 형식을 씁니다.
    ══════════════════════════════════════════════════════════ */
-const APP_VERSION = '2026-12-12-v38';
+const APP_VERSION = '2026-12-12-v39';
 
 /* ── 매장 설정: 원당은 이 덩어리만 바꿔서 만듭니다 ── */
 const STORE = {
@@ -697,9 +697,25 @@ function valBtn(path,unit,title,dec=true){
 }
 function meatCalc(){
   const o=S.meat.order, total=(+o.use||0)+(+o.done||0)+(+o.ing||0), target=TARGET_BY_DAY[WD];
-  const raw=Math.round(target-total), order=Math.min(Math.max(raw<=0?0:raw,MIN_ORDER),MAX_ORDER);
-  return {total,target,order};
+  const raw=Math.round(target-total); let order=Math.min(Math.max(raw<=0?0:raw,MIN_ORDER),MAX_ORDER);
+  /* 🥩 26-12-12 곱창은 사장앱 서버가 매출 통계로 계산 (PLAN) — 못 받으면 위 옛 계산 그대로 */
+  const auto = !!(PLAN && PLAN.k===planKeyNow());
+  if(auto) order=PLAN.gc;
+  return {total,target,order,auto};
 }
+/* 🥩 곱창 자동 계산 (26-12-12) — 사장님 「시키고 말고의 판단을 직원이 하지 않는 방향 · 올림과 동시에 체계에서 알아서」
+   숫자·요일이 바뀌면 0.7초 뒤 사장앱 서버(meatplan)에 물어 봅니다. 보 단위만 옵니다 (매출 숫자는 안 옴) */
+let PLAN=null, planT=0, planAsk='';
+function planBody(){ const o=S.meat.order, n=v=>+v||0;
+  return {code:'baekseok',use:n(o.use),done:n(o.done),ing:n(o.ing),dc:n(o.dc),mc:o.mcMax?0:n(o.mc),mcMax:!!o.mcMax,extras:o.extras||[],
+    days:Object.fromEntries(['use','done','ing'].map(k=>[k,((o.days||{})[k]||[]).slice(0,요일수(o[k]))]))}; }
+const planKeyNow = ()=>JSON.stringify(planBody());
+async function 계획읽기(commit){
+  if(!LIVE||!STORE.pushApi) return null; const k=planKeyNow(); planAsk=k;
+  try{ const r=await (await fetch(STORE.pushApi+'?a=meatplan',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...planBody(),commit:!!commit})})).json();
+    if(r&&r.ok&&planAsk===k){ PLAN={...r,k}; if(cur==='t-meat') rerender(); return PLAN; } }catch(e){}
+  return null; }
+function 계획예약(){ if(!LIVE) return; const k=planKeyNow(); if((PLAN&&PLAN.k===k)||planAsk===k) return; clearTimeout(planT); planT=setTimeout(()=>계획읽기(false),700); }
 /* 📅 고기 요일 (26-10-14) — 사장님: 「수량 체크 후에 요일 뭐뭐 있는지 뜨게끔 … 1개 미만은 하나만, 2개 이상부터 개수에 맞게」
    (쓰고 있는 것 0.5 → 요일 한 개 · 연육 완료 2 → 요일 두 개) · 정말 간단하게: 줄마다 일~토 중 하나 누르기
    ⚠️ 발주 기록 O칸에만 남습니다 (업체 문자에는 안 들어감) */
@@ -723,7 +739,8 @@ function rMeat(){
         <div class="row"><span class="main">연육 완료<span class="sub">냉장 보관 완료분</span></span>${valBtn('meat.order.done','보','연육 완료')}</div>${요일칸('done')}
         <div class="row"><span class="main">연육 중<span class="sub">현재 진행분</span></span>${valBtn('meat.order.ing','보','연육 중')}</div>${요일칸('ing')}
       </div>
-      <div class="calc num"><div class="sm">곱창 발주 (자동 계산)</div><div class="big">${c.order}보</div><div class="sm">${DAY[WD]}요일 목표 ${c.target}보 − 재고 ${c.total}보 · ${MIN_ORDER}~${MAX_ORDER}보 사이로 맞춤</div></div>
+      <div class="calc num"><div class="sm">곱창 발주 (자동 계산)</div><div class="big">${c.order===0?'오늘은 안 시킴':c.order+'보'}</div><div class="sm">${c.auto?`매출 흐름으로 계산 · 다음 차례까지 쓸 양 ${PLAN.필요}보 / 그때 남을 재고 ${PLAN.가진}보${(PLAN.이유||[]).length?' · '+PLAN.이유.join(' · '):''}`:`${DAY[WD]}요일 목표 ${c.target}보 − 재고 ${c.total}보 · 계산 중…`}</div></div>
+      ${c.auto&&(PLAN.경고||[]).length?`<div class="banner warn"><span class="em">🕰</span><div><b>오래된 곱창 먼저</b><span>${PLAN.경고.join('<br>')}</span></div></div>`:''}
       <h2>대창 · 막창</h2><p class="hint">발주할 수량을 직접 적어 주세요.</p>
       <div class="list">
         <div class="row"><span class="main">대창</span>${valBtn('meat.order.dc','보','대창 발주')}</div>
@@ -732,7 +749,8 @@ function rMeat(){
           ${m.order.mcMax?'':valBtn('meat.order.mc','보','막창 발주')}</div>
       </div>
       <h2>추가 주문</h2>${chips('meat.order.extras')}
-      <button class="big-btn" data-act="sendmeat" data-v="order" ${m.sent.order?'style="background:var(--warm)"':''}>${m.sent.order?'✏️ 정정해서 보내기':'발주 보내기'}</button>`;
+      <button class="big-btn" data-act="sendmeat" data-v="order" ${m.sent.order?'style="background:var(--warm)"':''}>${m.sent.order?'✏️ 정정해서 보내기':(c.order===0&&!(+m.order.dc||+m.order.mc||m.order.mcMax||m.order.extras.length)?'재고 올리기 (오늘 발주 없음)':'발주 보내기')}</button>`;
+    계획예약();
   } else {
     el.innerHTML = seg
     + (STORE.noMeatInDays.includes(WD)&&!m.sent.recv?`<div class="banner red"><span class="em">🚚</span><div><b>오늘은 고기 입고 없는 날</b><span>일·화는 업체가 쉽니다. 입력하지 않아도 됩니다</span></div></div>`:'')
@@ -751,7 +769,8 @@ function rMeat(){
 function meatMsg(kind){
   const d=`${BD.getMonth()+1}/${BD.getDate()}(${DAY[WD]})`;
   if(kind==='order'){ const o=S.meat.order,c=meatCalc();
-    return `[백석 고기 발주] ${d}\n곱창 ${c.order}보 (재고 ${c.total} / 목표 ${c.target})\n대창 ${o.dc??0}보\n막창 ${o.mcMax?'최대치':(o.mc??0)+'보'}${o.extras.length?'\n추가: '+o.extras.join(', '):''}`; }
+    if(c.order===0&&!(+o.dc||+o.mc||o.mcMax||o.extras.length)) return `[백석 고기 재고] ${d}\n오늘은 업체에 안 보냅니다 — 곱창 넉넉\n재고 ${c.total}보만 기록합니다`;
+    return `[백석 고기 발주] ${d}\n곱창 ${c.order}보 (재고 ${c.total}${c.auto?' · 매출 흐름 계산':' / 목표 '+c.target})\n대창 ${o.dc??0}보\n막창 ${o.mcMax?'최대치':(o.mc??0)+'보'}${o.extras.length?'\n추가: '+o.extras.join(', '):''}`; }
   const r=S.meat.recv;
   return `[백석 고기 입고] ${d}\n곱창 ${r.gc??0}보 · 대창 ${r.dc??0}보 · 막창 ${r.mc??0}보\n박스 ${r.box??0}개${r.extras.length?'\n기타: '+r.extras.join(', '):''}`;
 }
@@ -1411,13 +1430,14 @@ document.addEventListener('click', async e=>{
     case 'sendmeatok': { if(b.disabled) break; b.disabled=true;
       const k=b.dataset.v, o=S.meat.order, r=S.meat.recv, n=v=>+v||0;
       const body = k==='order'
-        ? {type:'order',branch:STORE.meatBranch,gc_use:n(o.use),gc_done:n(o.done),gc_ing:n(o.ing),dc:n(o.dc),mc:o.mcMax?0:n(o.mc),mc_max:!!o.mcMax,extras:o.extras,days:Object.fromEntries(['use','done','ing'].map(k=>[k,((o.days||{})[k]||[]).slice(0,요일수(o[k]))])),date:realDateStr(),monday_delay:new Date().getDay()===1}
+        ? {type:'order',branch:STORE.meatBranch,gc_use:n(o.use),gc_done:n(o.done),gc_ing:n(o.ing),dc:n(o.dc),mc:o.mcMax?0:n(o.mc),mc_max:!!o.mcMax,extras:o.extras,days:Object.fromEntries(['use','done','ing'].map(k=>[k,((o.days||{})[k]||[]).slice(0,요일수(o[k]))])),gc_plan:(meatCalc().auto?meatCalc().order:undefined),date:realDateStr(),monday_delay:new Date().getDay()===1}
         : {type:'stock',branch:STORE.meatBranch,gc:n(r.gc),dc:n(r.dc),mc:n(r.mc),bs:n(r.box),extras:r.extras,date:realDateStr()};
       const sig = 'meat:'+JSON.stringify(body);
       // 똑같은 내용은 정정이 아닙니다 — 이미 들어갔으니 안 보냅니다 (서버도 3분 안 같은 내용은 건너뜀)
       // 숫자를 하나라도 고쳤으면 내용이 달라서 바로 정정으로 나갑니다
       if(recentSame(sig)){ closeSheet(); toast('방금 똑같은 내용이 이미 들어갔습니다'); break; }
       markSent(sig);
+      if(k==='order') 계획읽기(true);   /* 6일째 곱창이 있으면 사장님께 한 번 알림 */
       S.meat.sent[k]=hhmm(); meatOp=Date.now(); setTimeout(readMeat,21000); save(); closeSheet(); rerender(); toast(k==='order'?'고기 발주 보냄':'입고 보냄');
       API.post(STORE.orderGas, body).catch(()=>toast('⚠️ 인터넷이 끊겨 못 보냈을 수 있습니다. 20초 뒤 상태를 보세요'));
       break; }
