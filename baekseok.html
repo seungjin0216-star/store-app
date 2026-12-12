@@ -275,7 +275,7 @@ button:focus-visible,summary:focus-visible,.ghost:focus-within{outline:2px solid
       문제가 생기면 기존 앱으로 돌아갈 수 있어야 합니다 (사장님 방침 26-10-01).
       서버는 같은 곳·같은 형식을 씁니다.
    ══════════════════════════════════════════════════════════ */
-const APP_VERSION = '2026-12-06-v37';
+const APP_VERSION = '2026-12-12-v38';
 
 /* ── 매장 설정: 원당은 이 덩어리만 바꿔서 만듭니다 ── */
 const STORE = {
@@ -379,7 +379,7 @@ const MONTHLY = [['m1','냉장고 성에제거 및 청소'],['m2','주방바닥 
 const FINAL = [['x1','고기·식자재 발주 무조건 하기'],['x2','저녁 먹을 거 확인 후 주문'],['x3','에어컨 끄기 (홀3, 주방1)'],['x4','가스 끄기'],['x5','냉장고 제상 누르기']];   // x5 26-10-26 사장님 「마감체크리스트에 마지막에 『냉장고재상 누르기』도 포함」
 
 const FILL_FLAT = FILL.flatMap(e=>Array.isArray(e)?[{id:e[0],label:e[1]}]:e.items.map(([id,label])=>({id,label,g:e.g})));
-const LABEL = {}; [...FILL_FLAT,...CLEAN.flatMap(c=>c.items.map(([id,label])=>({id,label}))),...FINAL.map(([id,label])=>({id,label})),...OPEN_ITEMS.map(([id,label])=>({id,label}))].forEach(x=>LABEL[x.id]=x.label);
+const LABEL = {}; [...FILL_FLAT,...CLEAN.flatMap(c=>c.items.map(([id,label])=>({id,label}))),...FINAL.map(([id,label])=>({id,label})),...WEEKLY.map(([id,label])=>({id,label})),...OPEN_ITEMS.map(([id,label])=>({id,label}))].forEach(x=>LABEL[x.id]=x.label);
 
 /* ── 영업일: 오전 8시 전까지는 전날 영업으로 봅니다 ── */
 const DAY = ['일','월','화','수','목','금','토'];
@@ -857,7 +857,9 @@ function foodLines(){
 }
 
 /* ══════════════ 마감체크 ══════════════ */
-function isCarryable(id){ const it=FILL_FLAT.find(x=>x.id===id); return it&&CARRY_GROUPS.includes(it.g); }
+/* ↪ 26-12-12 사장님 「마감체크에서 마감파트 모든 부분에 내일로 미루기를 넣어줘」 — 채우기 낱개·청소·마지막·정기 청소까지 (전엔 찬냉장고 4묶음만 · CARRY_GROUPS 는 남겨 둠)
+   ⚠️ 넘긴 것은 마감 완료 칸 수에서 「한 것」으로 셉니다 (closeStat) · 내일 오픈 화면에 이름으로 뜸 (LABEL 에 이름이 있어야 함 → WEEKLY 도 넣음) */
+function isCarryable(id){ return !!LABEL[id]; }
 function itemRow(id,label,opts={}){
   const c=S.close, on=!!c.checks[id], carried=!!c.carry[id];
   const inCart=!!S.food.srcs[id];
