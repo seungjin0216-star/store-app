@@ -103,11 +103,8 @@ button.on .dot{box-shadow:0 0 0 2px var(--bar),0 0 0 4px var(--onT)}
 #toast.show{opacity:1}
 
 /* ── 🗺 와꾸북 (26-12-22) ── */
-#grid.waku{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;align-items:start;padding:14px 16px 40px}
+#grid.waku{grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px;align-items:start;padding:14px 16px 40px}
 .wk-top{grid-column:1/-1}
-.wk-flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-weight:600;font-size:14px}
-.wk-flow span{background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 11px}
-.wk-flow i{font-style:normal;color:var(--mute)}
 .wk-due{margin-top:10px;background:#fbe9e0;border-radius:12px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
 .wk-tip{margin-top:10px;color:var(--mute);font-size:13px;line-height:1.5}
 .wb{--s:#b9b1a3;background:#fff;border-radius:14px;border:1px solid var(--line);border-top:5px solid var(--s);padding:12px 14px}
@@ -129,6 +126,26 @@ button.on .dot{box-shadow:0 0 0 2px var(--bar),0 0 0 4px var(--onT)}
 .wb textarea{width:100%;min-height:64px;margin-top:8px;border:1.5px solid var(--accent);border-radius:10px;padding:9px 11px;font:inherit;color:inherit;resize:none;-webkit-user-select:text;user-select:text;touch-action:auto}
 .wb .cover{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;margin-top:10px;padding:22px 12px;border-radius:10px;text-align:center;color:var(--mute);
   background:repeating-linear-gradient(135deg,#f3efe6 0 10px,#ece6d9 10px 20px)}
+.tg{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:22px;border-radius:6px;font-size:12.5px;font-weight:800;margin-right:8px;flex:none}
+.tA{background:#e2431b;color:#fff}.tB{border:1.5px solid #e2431b;color:#e2431b}.tC{border:1px solid var(--mute);color:var(--mute)}
+.waku .wk-due,.waku .wk-tip{grid-column:1/-1;margin:0}
+.wk-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.wA{border:2px solid var(--ink);border-radius:14px;padding:13px 15px;background:#fff}
+.wA h3{margin:0 0 2px;font-size:18px;display:flex;align-items:center}.wA h4{margin:12px 0 2px;font-size:13.5px}.wA p{margin:0 0 8px;color:var(--mute);font-size:13px}
+.wA table{width:100%;border-collapse:collapse;font-size:14px}.wA td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.4}.wA td:first-child{white-space:nowrap;font-weight:600;padding-right:10px}.wA small{color:var(--mute);font-weight:400}
+.wT{display:grid;grid-template-columns:1fr 1fr}.wT .ttl{grid-column:1/-1;text-align:center;font-weight:800;padding-bottom:5px;border-bottom:3px solid var(--ink)}
+.wT .col{padding:9px;display:flex;flex-direction:column;gap:8px;font-size:14.5px;font-weight:500}.wT .col:nth-child(2){border-right:3px solid var(--ink)}.wT small{display:block;font-size:12px}
+.wT .bx{border:1.5px dashed #e2431b;border-radius:8px;padding:5px 8px;color:#e2431b;background:#fff0ea;font-weight:800}
+.wF{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}.wF span{background:var(--ink);color:#fff;border-radius:8px;padding:4px 9px;font-size:13px;font-weight:700}.wF i{font-style:normal;color:#e2431b;font-weight:800}
+.wb h4{align-items:center}
+.wb .fm{margin-top:9px;font-size:16px;font-weight:800;line-height:1.4;padding-bottom:8px;border-bottom:2px solid var(--ink)}
+.wb .sg{padding:7px 0;border-bottom:1px solid var(--line);font-size:14.5px;line-height:1.45}.wb .sg .q{color:#e2431b;font-weight:600}.wb .sg .a{display:block;font-weight:600;padding-left:6px}
+.wb .sg.me{color:#1f4fd1;font-weight:600}.wb .sg.me button{min-width:30px;height:26px;color:var(--mute);font-size:12px;display:inline-flex;vertical-align:middle}
+.bd{grid-column:1/-1;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.bd h4{margin:0 0 9px;font-size:16px;display:flex}.bd h4 em{margin-left:auto;font-style:normal;color:var(--mute);font-size:13.5px;font-weight:600}
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}
+.nums button{min-width:0;height:40px;border:1px solid var(--line);font-size:14.5px;font-variant-numeric:tabular-nums}
+.nums .o{background:#2f9e5b;border-color:#2f9e5b;color:#fff}.nums .x{background:#d22f27;border-color:#d22f27;color:#fff}
 .brfoot{padding:10px 12px 12px;border-top:1px solid var(--line)}
 .brfoot h4{margin:0 0 8px;font-size:13px;color:var(--mute)}
 .brfoot .row{display:flex;flex-wrap:wrap;gap:6px}
@@ -185,6 +202,7 @@ button.on .dot{box-shadow:0 0 0 2px var(--bar),0 0 0 4px var(--onT)}
 <header id="bar">
   <div class="grp">
     <button id="bList" class="chip">📒 오답노트</button>
+    <button id="bBoard" class="chip">🔢 문제판</button>
     <button id="bWaku" class="chip">🗺 와꾸북</button>
   </div>
   <div class="grp" id="tools">
@@ -263,7 +281,7 @@ button.on .dot{box-shadow:0 0 0 2px var(--bar),0 0 0 4px var(--onT)}
     <header><b id="brT" style="padding-left:6px"></b><span style="flex:1"></span><button id="brX">닫기</button></header>
     <div class="rows" id="brL"></div>
     <div class="brfoot"><h4>왜 틀렸나요?</h4><div class="row" id="brW"></div>
-      <div class="row" style="margin-top:12px"><button id="brLater" class="chip">가지는 나중에</button><button id="brGo" class="chip go">이 가지에 붙이기</button></div></div>
+      <div class="row" style="margin-top:12px"><button id="brLater" class="chip">칸은 나중에</button><button id="brGo" class="chip go">이 칸에 붙이기</button></div></div>
   </div>
 </div>
 
@@ -277,7 +295,7 @@ button.on .dot{box-shadow:0 0 0 2px var(--bar),0 0 0 4px var(--onT)}
 
 <section id="list">
   <header>
-    <div class="tabs" id="lTabs"><button data-view="wrong">오답노트</button><button data-view="waku">와꾸북</button><button data-view="old">옛 장</button></div>
+    <div class="tabs" id="lTabs"><button data-view="wrong">오답노트</button><button data-view="board">문제판</button><button data-view="waku">와꾸북</button><button data-view="old">옛 장</button></div>
     <span style="flex:1"></span>
     <button id="closeList">닫기</button>
   </header>
@@ -293,7 +311,7 @@ window.PF=(function(){function $(e,t,u,x=h=>h){return e*x(.5-t*(.5-u))}function 
 <script>
 'use strict';
 // 🔴 고칠 때마다 이 판 이름을 바꿀 것 — 아이패드가 이걸 보고 새 판으로 바꿈 (아래 「새 판 확인」)
-const VER = '26-12-23a';
+const VER = '26-12-23b';
 // 종이 가로 = 1000 (좌표 단위). 세로는 장마다 늘어남 (p.h · 처음 1414 = A4)
 // 좌표를 이 단위로 저장 → 화면을 돌려도 글씨 자리 그대로
 const LW = 1000, PAGE = 1414, HH = 58;   // HH = 문제 칸 머리줄 높이
@@ -358,7 +376,7 @@ const hist = new Map(); // 장마다 되돌리기 기록 (메모리에만)
 
 /* ── 저장 (IndexedDB) ─────────────────────────── */
 const DB = {
-  db: null,
+  db: null, bad: false,   // bad = 저장된 것을 다 못 읽음 (빈 화면을 진짜로 알고 덮지 않게)
   open() {
     return new Promise(res => {
       try {
@@ -373,7 +391,7 @@ const DB = {
     return new Promise(res => {
       if (!DB.db) return res([]);
       const q = DB.db.transaction('pages').objectStore('pages').getAll();
-      q.onsuccess = () => res(q.result || []); q.onerror = () => res([]);
+      q.onsuccess = () => res(q.result || []); q.onerror = () => { DB.bad = true; res([]); };
     });
   },
   put(p) {
@@ -592,14 +610,14 @@ function renderHeads() {
     // 아이패드 「손글씨 → 글자」(Scribble)가 가져가서 「펜슬이 안 먹힘」이 됨 (26-11-01)
     const kind = P().kind;
     d.innerHTML = '<button class="chip sh-ch"><span></span></button><button class="chip sh-q"></button>'
-      + (kind === 'main' && reNote(q) ? '<button class="chip sh-ok">✓ 맞음</button>' : '')
+      + (kind === 'main' ? '<button class="chip sh-ok">✓ 맞음</button>' : '')
       + (kind === 'note' ? '<span class="sh-tag"></span>' + (wdef(q) ? '<button class="chip sh-br"></button>' : '') : '<button class="chip sh-w"></button>')
       + (kind === 'old' && i ? '<button class="sh-x" aria-label="칸 나누기 없애기">✕ 칸</button>' : '');
     const qb = d.querySelector('.sh-q');
     d.querySelector('.sh-ch').onclick = () => openPick(q);
     qb.onclick = () => editNo(q, qb);
     if (kind !== 'note') d.querySelector('.sh-w').onclick = () => sendNote(q, qb);
-    if (d.querySelector('.sh-ok')) d.querySelector('.sh-ok').onclick = () => reOk(q);
+    if (d.querySelector('.sh-ok')) d.querySelector('.sh-ok').onclick = () => okQ(q, qb);
     if (d.querySelector('.sh-br')) d.querySelector('.sh-br').onclick = () => openBr(q, q, k => { Object.assign(q, k); touch(P()); syncHead(q); syncSoon(); });
     if (kind === 'old' && i) d.querySelector('.sh-x').onclick = () => delQ(q);
     box.append(d); heads.push({ q, d });
@@ -622,10 +640,9 @@ function syncHead(q) {
   const c = chOf(q);
   h.d.querySelector('.sh-ch span').textContent = q.subj ? short(q.subj) + (c ? ' ' + (chShort(c) + ' ' + c[1]).trim() : '') + ' ▾' : '과목·장 ▾';
   const w = h.d.querySelector('.sh-w');
-  if (w) w.textContent = P().kind === 'main' ? (reNote(q) ? '✕ 또 틀림 → 오답노트로' : '📤 오답노트로 보내기') : q.sent ? '✓ 보냄 · 또 보내기' : '📤 이 칸 오답노트로';
-  const okb = h.d.querySelector('.sh-ok'); if (okb && !reNote(q)) okb.remove();   // 번호·장을 바꾸면 다시 풀기가 풀림
+  if (w) w.textContent = P().kind === 'main' ? (reNote(q) ? '✕ 또 틀림 → 오답노트' : '✕ 틀림 → 오답노트') : q.sent ? '✓ 보냄 · 또 보내기' : '📤 이 칸 오답노트로';
   const brb = h.d.querySelector('.sh-br');
-  if (brb) { const b = wdef(q) && branches(wkey(q)).find(x => x.k === q.br); brb.textContent = b ? '🗺 ' + b.t : '🗺 가지 고르기'; }
+  if (brb) { const b = wdef(q) && branches(wkey(q)).find(x => x.k === q.br); brb.textContent = b ? '🗺 ' + b.t : '🗺 칸 고르기'; }
   const tag = h.d.querySelector('.sh-tag');
   if (tag) { const d = new Date(q.wrongAt || P().created); tag.textContent = '📒 오답노트 · ' + (d.getMonth() + 1) + '/' + d.getDate(); }
 }
@@ -923,6 +940,7 @@ function apply(op, back) {
     if (op.q0) {   // 새 문제 · 다시 풀기 · 맞음 — 번호·시간·기록도 같이
       Object.assign(p.qs[0], back ? op.q0 : op.q1); p.sec = back ? op.sec : 0; p.h = back ? op.h : PAGE;
       if (op.rv) { const n = op.rv.n; n.rv = (n.rv || []).filter(e => e !== op.rv.ev); if (!back) n.rv.push(op.rv.ev); touch(n); }
+      if (op.pr) recProb(op.pr.key, op.pr.n, op.pr.ev, !back);
       if (op.log) logDay(op.log, back ? -1 : 1);
       renderHeads(); tick();
     }
@@ -934,6 +952,7 @@ function apply(op, back) {
     const q = p.qs[0];
     if (back) { op.n.kind = 'void'; p.strokes = op.s; p.sec = op.sec; p.h = op.h; q.q = op.q0; q.re = op.re; }
     else { op.n.kind = 'note'; p.strokes = []; p.sec = 0; p.h = PAGE; q.q = op.q1; q.re = null; }
+    if (op.pr && op.pr.n) recProb(op.pr.key, op.pr.n, op.pr.ev, !back);
     if (op.log) logDay(op.log, back ? -1 : 1);
     touch(op.n); renderHeads();
     toast(back ? '보내기를 되돌렸습니다 (보낸 노트는 숨김)' : '다시 보냈습니다');
@@ -988,8 +1007,8 @@ $('#home').onclick = () => go(pages.indexOf(MAIN()));
 $('#fresh').onclick = () => {
   const p = P(); if (p.kind !== 'main') return;
   const q = p.qs[0];
-  clearMain({ q: /^\d+$/.test(q.q || '') ? String(+q.q + 1) : q.q, re:null }, { log:'ok' });
-  toast('새 문제' + (q.q ? ' · ' + label(q) : '') + ' — 앞 문제는 되돌리기로 살릴 수 있어요');
+  clearMain({ q: /^\d+$/.test(q.q || '') ? String(+q.q + 1) : q.q, re:null });
+  toast('새 문제' + (q.q ? ' · ' + label(q) : '') + ' — 기록은 안 남습니다 (맞았으면 ✓ 맞음)');
 };
 
 /* ── 과목·장 고르기 ─────────────────────────────── */
@@ -1037,8 +1056,9 @@ function sendNote(q, qb, pick) {   // pick = 와꾸 가지 {br, why} (와꾸가 
   pages.push(n); touch(n);
   if (p.kind === 'main') {
     n.sec = p.sec; n.created = Date.now(); n.qs[0].wrongAt = Date.now();
-    const op = { a:'send', n, s: p.strokes, sec: p.sec, h: p.h, q0: q.q, q1: q.re ? '' : /^\d+$/.test(q.q) ? String(+q.q + 1) : '', re: q.re || null, log: newLog('ng', p.sec) };
+    const op = { a:'send', n, s: p.strokes, sec: p.sec, h: p.h, q0: q.q, q1: q.re ? '' : /^\d+$/.test(q.q) ? String(+q.q + 1) : '', re: q.re || null, log: newLog('ng', p.sec), pr: { key: wkey(q), n: q.q, ev: { at: n.qs[0].wrongAt, ok:false } } };
     p.strokes = []; p.sec = 0; p.h = PAGE; q.q = op.q1; q.re = null; q.id = uid();
+    if (n.qs[0].q) recProb(wkey(n.qs[0]), n.qs[0].q, op.pr.ev, true);
     logDay(op.log, 1); push(op); renderHeads(); setOff(0); paintAll(); tick();
     toast('오답노트로 보냈습니다 · ' + label(n.qs[0]) + ' — 연습장은 새로');
   } else { q.sent = true; touch(p); syncHead(q); toast('이 칸을 오답노트로 보냈습니다 · ' + label(n.qs[0])); }
@@ -1055,6 +1075,7 @@ setInterval(tick, 1000);
 /* ── 더 보기 메뉴 ─────────────────────────────── */
 function closeMenu() { $('#menu').classList.remove('show'); }
 $('#more').onclick = e => {
+  showInfo();
   const m = $('#menu'); if (m.classList.contains('show')) return closeMenu();
   const r = e.currentTarget.getBoundingClientRect();
   m.classList.add('show');
@@ -1139,6 +1160,7 @@ function renderList() {
   }), { root: g, rootMargin: '800px 0px' });
   document.querySelectorAll('#lTabs button').forEach(b => b.classList.toggle('on', b.dataset.view === lv.view));
   if (lv.view === 'waku') return renderWaku(g, sub);
+  if (lv.view === 'board') return renderBoard(g, sub);
   if (lv.view === 'old') {
     const old = pages.filter(p => p.kind === 'old').reverse();
     sub.insertAdjacentHTML('beforeend', '<small style="color:var(--mute)">26-11-03 전에 쓰던 장 — 지우지 않고 보관 · ★ 칸은 오답노트로 옮겨 둠 · 빠진 칸은 그 칸의 「📤 이 칸 오답노트로」</small>');
@@ -1165,7 +1187,7 @@ function renderList() {
   const book = BOOKS[lv.subj] || [];
   const show = list => {
     g.classList.add('notes');
-    if (!list.length) return g.insertAdjacentHTML('beforeend', '<div class="empty">아직 없습니다</div>');
+    if (!list.length) return g.insertAdjacentHTML('beforeend', '<div class="empty">' + (pages.some(p => p.kind === 'note') ? '아직 없습니다' : linked() ? '아직 보낸 노트가 없습니다' : '이 화면에는 노트가 없습니다. 쓰던 노트가 있다면 홈 화면의 연습장 아이콘으로 열거나, ⋯ → 「세무사 합격비법과 잇기」를 하면 가져옵니다.') + '</div>');
     list.sort(byQ).forEach(w => g.append(noteEl(w)));
   };
   if (!book.length) return show(inSubj);           // 목차 없는 과목 · 과목 안 정한 것 → 바로 이어 보기
@@ -1380,35 +1402,36 @@ $('#cMin').addEventListener('click', () => setCalc(false));
    🔴 가지 이름표 k 는 바꾸지 말 것 — 노트와 내 한 줄이 이걸로 이어짐 (보이는 이름 t 는 바꿔도 됨)
    ⚠️ 뼈대 글은 AI 초안 (K-IFRS 제1023호 기준) — 교재와 대조는 사장님 몫 */
 const WAKU = {
+  /* 26-12-23 다시 만듦 — 사장님 「지금 와꾸노트 봤는데 별로야. 무조건 풀이가 되어야해 … 클로드 대화에서 만들었던게 있을꺼야 찾아서」
+     → 찾은 것: 사장님 클로드 아티팩트 「중급회계 와꾸 노트」 (12/1 · 2장·3장). 그 꼴을 따름:
+        계정 T자 · 『문제에 이 문장이 나오면』 → 이 칸 · A 무조건 / B 기교 / C 지엽 · 분개 · 끝 질문
+     ⛔ 개념 설명을 늘어놓지 말 것 (첫 판이 그래서 버려짐)
+     f = 식 한 줄 · s = 신호 [문장, 처리, 중요도] */
   '재무회계|3': {
-    flow: ['자본화 기간 정하기', '연평균지출액', '특정차입금 (전액 − 운용수익)', '일반차입금 (한도 확인)', '더해서 자산에 얹기'],
+    top: `<div class="wA"><h3><b class="tg tA">A</b>건설중인자산 T자</h3><p>주홍 칸 = 답이 나오는 곳</p>
+      <div class="wT"><div class="ttl">건설중인자산</div><div class="col"><div>기초 <small>작년까지 지출 + 작년 자본화액</small></div><div>올해 지출액</div><div class="bx">자본화할 차입원가<small>② 특정 + ③ 일반</small></div></div>
+      <div class="col"><div>정부보조금 · 공사대금 받은 것</div><div class="bx">완성 원가<small>대차차액 → 건물로</small></div></div></div>
+      <div class="wF"><span>자본화 월수</span><i>→</i><span>① 연평균지출액</span><i>→</i><span>② 특정</span><i>→</i><span>③ 일반 · 한도</span><i>→</i><span>② + ③</span></div></div>
+      <div class="wA"><h3><b class="tg tA">A</b>끝 질문</h3><table>
+      <tr><td>『자본화할 차입원가』</td><td>② + min(③, 한도)</td></tr>
+      <tr><td>『건물의 취득원가』</td><td>지출 합계 + 해마다 자본화한 금액</td></tr>
+      <tr><td>『당기 이자비용』</td><td>총이자 − 자본화액 − 일시투자수익 <small>(② 를 수익 빼고 자본화했으므로)</small></td></tr></table>
+      <h4>분개</h4><table><tr><td>이자 발생</td><td>(차) 이자비용 &nbsp; (대) 현금 · 미지급이자</td></tr><tr><td>자본화</td><td>(차) 건설중인자산 &nbsp; (대) 이자비용</td></tr><tr><td>운용수익</td><td>(차) 현금 &nbsp; (대) 건설중인자산</td></tr></table></div>`,
     br: [
-      { k:'asset', t:'적격자산인가?', p:[
-        '의도한 용도로 쓰거나 팔 수 있게 될 때까지 상당한 기간이 필요한 자산',
-        '예: 오래 걸리는 재고자산 · 제조설비 · 전력생산설비 · 무형자산 · 투자부동산 · 생산용식물',
-        '아님: 금융자산 · 단기간에 만드는 재고 · 살 때 이미 쓸 수 있는 자산'] },
-      { k:'period', t:'자본화 기간', p:[
-        '시작: 지출 발생 · 차입원가 발생 · 필요한 활동 수행, 셋을 모두 채운 첫날',
-        '중단: 적극적인 개발활동을 멈춘 기간은 뺀다',
-        '안 뺀다: 상당한 기술·관리활동이 이어질 때 · 꼭 필요한 일시적 지연일 때',
-        '종료: 필요한 거의 모든 활동이 끝난 때'] },
-      { k:'avg', t:'연평균지출액', p:[
-        '지출액 × (지출일부터 자본화 종료일 또는 기말까지 월수) ÷ 12',
-        '중단 기간의 월수는 뺀다',
-        '정부보조금과 공사 진행에 따라 받은 돈은 지출액에서 차감',
-        '작년에 자본화한 차입원가를 넣는지는 문제 조건을 먼저 확인'] },
-      { k:'spec', t:'특정차입금', p:[
-        '자본화 기간에 실제 생긴 차입원가 − 일시 운용 투자수익',
-        '기간 밖의 이자는 비용',
-        '건물이 완성된 뒤 남은 특정차입금은 일반차입금에 넣는다'] },
-      { k:'gen', t:'일반차입금', p:[
-        '(연평균지출액 − 특정차입금으로 쓴 연평균액) × 자본화이자율',
-        '자본화이자율 = 일반차입금 이자 합계 ÷ 일반차입금 연평균액 (회계기간 전체로)',
-        '한도: 그 회계기간에 실제 생긴 일반차입금 이자',
-        '일시 운용 투자수익은 빼지 않는다'] },
-      { k:'fx', t:'외화차입금 · 기타', p:[
-        '외환차이는 이자원가의 조정으로 보는 부분만 차입원가에 넣는다 (한도는 교재 확인)',
-        '유효이자율법 이자비용과 리스부채 이자도 차입원가'] }
+      { k:'period', t:'자본화 월수', g:'A', f:'max(착공일, 지출일) ~ min(완공일, 기말) − 중단 월수', s:[
+        ['1월 1일 지출, 4월 1일 착공', '4월부터 센다', 'A'], ['9월 30일 완공', '12/31 이 아니라 9/30 까지', 'A'],
+        ['파업으로 두 달 공사 중단', '그 두 달을 뺀다', 'B'], ['꼭 필요한 일시적 지연 · 기술·관리활동 계속', '안 뺀다', 'B']] },
+      { k:'avg', t:'① 연평균지출액', g:'A', f:'Σ 지출액 × 자본화 월수 ÷ 12', s:[
+        ['지출일이 여러 개', '줄마다 월수를 따로 곱해 더한다', 'A'], ['전기에 지출한 금액 (2년차)', '1/1 부터 센다', 'A'],
+        ['정부보조금 수령 · 공사대금 수령', '받은 날부터 월수를 곱해 뺀다', 'B'], ['전기 자본화 차입원가 포함(제외)', '문제가 하라는 대로 기초에 넣거나 뺀다', 'B']] },
+      { k:'spec', t:'② 특정차입금', g:'A', f:'차입액 × 이자율 × (자본화 기간과 겹치는 월수 ÷ 12) − 일시투자수익', s:[
+        ['건설 목적으로 차입', '여기로', 'A'], ['착공 전에 빌림 · 완공 뒤에 갚음', '겹치는 달만 자본화, 나머지는 이자비용', 'A'],
+        ['그중 일부를 연 3%로 예치', '예치 수익을 빼고, ③ 에서 쓴 특정 연평균액에서도 예치분을 뺀다', 'B']] },
+      { k:'gen', t:'③ 일반차입금', g:'A', f:'(① − 특정차입금 연평균 사용액) × 자본화이자율,  한도 = 실제 일반차입금 이자', s:[
+        ['일반목적 차입금 A, B', '자본화이자율 = 이자 합 ÷ 연평균 차입액 합', 'A'], ['기중에 빌림 · 갚음', '이자율은 자본화 기간이 아니라 회계기간 전체로', 'B'],
+        ['계산값 > 실제 이자', '실제 이자까지만', 'A'], ['일반차입금을 예치해 번 수익', '빼지 않는다', 'B']] },
+      { k:'asset', t:'적격자산인가', g:'C', f:'상당한 기간이 걸리는 자산만', s:[['금융자산 · 단기간에 만드는 재고 · 살 때 바로 쓰는 자산', '자본화 X', 'C']] },
+      { k:'fx', t:'외화차입금', g:'C', f:'외환차이 중 이자원가의 조정으로 보는 부분만', s:[['외화차입금 · 외환손실', '넣을 수 있는 한도는 교재 확인', 'C']] }
     ]
   }
 };
@@ -1470,7 +1493,7 @@ const newLog = (k, sec) => ({ d: ymd(Date.now() - 5 * 3600e3), k, sec: sec || 0 
 let brThen = null, brPick = null;
 function openBr(q, init, then) {
   brThen = then; brPick = { br: init && init.br || null, why: init && init.why || '' };
-  $('#brT').textContent = '어느 가지에서 틀렸나요?';
+  $('#brT').textContent = '어느 칸에서 틀렸나요?';
   const key = wkey(q), ps = probsOf(key);
   const draw = () => {
     const L = $('#brL'); L.innerHTML = '';
@@ -1509,10 +1532,20 @@ function startRe(n) {
   clearMain({ subj: s.subj, ch: s.ch, q: s.q || '', re: n.id });
   toast('다시 풀기 · ' + (label(s) || '') + ' — 다 풀면 맞음 / 또 틀림');
 }
+// ✓ 맞음 — 번호에 맞은 기록을 남기고 다음 번호로 (26-12-23)
+function okQ(q, qb) {
+  if (reNote(q)) return reOk(q);
+  const again = () => okQ(q, qb);
+  if (!q.subj || (BOOKS[q.subj].length && q.ch == null)) { toast('어느 장 문제인지 먼저 골라주세요'); return openPick(q, again); }
+  if (!q.q) { toast('문제 번호를 먼저 적어주세요'); return editNo(q, qb, again); }
+  const 맞은 = label(q), n = /^\d+$/.test(q.q) ? +q.q : 0, c = chOf(q), 끝 = c && c[2] && n >= c[2];
+  clearMain({ q: n && !끝 ? String(n + 1) : '', re:null }, { log:'ok', pr: { key: wkey(q), n: q.q, ev: { at: Date.now(), ok:true } } });
+  toast('✓ ' + 맞은 + ' 맞음' + (끝 ? ' — 이 장 마지막 문제입니다 🎉' : ''));
+}
 function reOk(q) {
   const n = reNote(q); if (!n) return;
   const ev = { at: Date.now(), ok:true };
-  clearMain({ q:'', re:null }, { log:'ok', rv:{ n, ev } });
+  clearMain({ q:'', re:null }, { log:'ok', rv:{ n, ev }, pr: { key: wkey(q), n: q.q, ev } });
   const p = probsOf(wkey(n.qs[0])).find(x => x.n === n || x.q === n.qs[0].q);
   toast('맞음 · ' + (p && p.due ? '다음은 ' + md(p.due) + '에 다시' : '이 문제는 졸업입니다 🎉'));
 }
@@ -1521,9 +1554,10 @@ function clearMain(to, o = {}) {
   const p = MAIN(), q = p.qs[0]; pauseTimer(); sel = null;
   const pickQ = x => ({ subj: x.subj, ch: x.ch, q: x.q, re: x.re || null });
   const op = { a:'clear', s: p.strokes.slice(), sec: p.sec, h: p.h, q0: pickQ(q), q1: { ...pickQ(q), ...to },
-               log: o.log && (p.strokes.length || o.rv) ? newLog(o.log, p.sec) : null, rv: o.rv || null };
+               pr: o.pr || null, log: o.log ? newLog(o.log, p.sec) : null, rv: o.rv || null };
   p.strokes = []; p.sec = 0; p.h = PAGE; Object.assign(q, op.q1);
   if (op.rv) { (op.rv.n.rv = op.rv.n.rv || []).push(op.rv.ev); touch(op.rv.n); }
+  if (op.pr) recProb(op.pr.key, op.pr.n, op.pr.ev, true);
   if (op.log) logDay(op.log, 1); else syncSoon();
   push(op); renderHeads(); setOff(0); paintAll(); tick();
 }
@@ -1538,61 +1572,141 @@ function renderKeep() { const g = $('#grid'), y = g.scrollTop; renderList(); g.s
 function mk(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
 function renderWaku(g, sub) {
   const key = '재무회계|3', def = WAKU[key], rec = wrec(key), ps = probsOf(key), today = ymd(Date.now());
+  const 급 = lv.imp || 'C', 보임 = x => x <= 급;   // 'A' → A 만 · 'B' → A·B · 'C' → 전체
   g.classList.add('waku');
   sub.append(mk('h3', '', chName(BOOKS['재무회계'][3])));
+  const seg = mk('div', 'tabs'); [['A', 'A만'], ['B', 'A+B'], ['C', '전체']].forEach(([k, t]) => { const b = mk('button', 급 === k ? 'on' : '', t); b.onclick = () => { lv.imp = k; renderKeep(); }; seg.append(b); });
   const hb = mk('button', 'chip' + (lv.hide ? ' on' : ''), lv.hide ? '👁 다 보기' : '🙈 가리고 떠올리기');
   hb.onclick = () => { lv.hide = !lv.hide; lv.shown = new Set(); renderKeep(); };
-  sub.append(hb);
-
-  const top = mk('div', 'wk-top'), flow = mk('div', 'wk-flow');
-  def.flow.forEach((t, i) => { if (i) flow.append(mk('i', '', '→')); flow.append(mk('span', '', (i + 1) + '. ' + t)); });
-  if (!lv.hide) top.append(flow);
+  sub.append(seg, hb);
   const due = ps.filter(p => p.due && p.due <= today);
   if (due.length) {
     const d = mk('div', 'wk-due'); d.append(mk('b', '', '🔁 오늘 다시 풀 문제'));
     due.forEach(p => { const b = mk('button', 'chip', qName(p)); b.onclick = () => startRe(p.n); d.append(b); });
-    top.append(d);
+    g.append(d);
   }
-  top.append(mk('div', 'wk-tip', lv.hide ? '연습장이나 종이에 뼈대를 먼저 그려본 뒤, 가지를 눌러 맞춰보세요. 빠뜨린 가지가 약한 곳입니다.'
-    : '검은 글은 AI가 쓴 초안입니다. 교재와 맞는지 확인하면서, 노란 칸에 내 말로 한 줄을 적으세요.'));
-  g.append(top);
+  if (!lv.hide) { const top = mk('div', 'wk-top'); top.innerHTML = def.top; g.append(top); }   // 코드에 적힌 글만 (사람이 쓴 글은 아래에서 글자로만 넣음)
 
   const probRow = p => {
     const r = mk('div', 'pr'); r.append(mk('b', '', qName(p)));
     r.append(mk('small', '', '틀림 ' + p.wrongs + '번' + (p.why ? ' · ' + p.why : '') + (p.br ? p.due ? p.due <= today ? ' · 오늘 다시' : ' · 다음 ' + md(p.due) : ' · 졸업' : '')), mk('span'));
     const o = mk('button', 'chip', '노트'); o.onclick = () => { closeList(); go(pages.indexOf(p.n)); };
-    const a = mk('button', 'chip', p.br ? '다시 풀기' : '가지 고르기');
+    const a = mk('button', 'chip', p.br ? '다시 풀기' : '칸 고르기');
     a.onclick = () => p.br ? startRe(p.n) : openBr(p.n.qs[0], null, k => { Object.assign(p.n.qs[0], k); touch(p.n); syncSoon(); renderKeep(); });
     r.append(o, a); return r;
   };
-  branches(key).forEach(b => {
+  branches(key).filter(b => 보임(b.g || 'A')).forEach(b => {
     const mine = rec.b[b.k] = rec.b[b.k] || { mine:'', adds:[], old:[] }, my = ps.filter(p => p.br === b.k), s = brState(my);
-    const c = mk('section', 'wb ' + s), h = mk('h4', '', b.t); h.append(mk('em', '', STN[s])); c.append(h);
+    const c = mk('section', 'wb ' + s), h = mk('h4'); if (b.g) h.append(mk('b', 'tg t' + b.g, b.g));
+    h.append(document.createTextNode(b.t), mk('em', '', STN[s])); c.append(h);
     if (lv.hide && !lv.shown.has(b.k)) {
-      const cv = mk('button', 'cover', '떠올린 뒤 눌러서 확인'); cv.onclick = () => { lv.shown.add(b.k); renderKeep(); };
+      const cv = mk('button', 'cover', '식과 신호를 떠올린 뒤 눌러서 확인'); cv.onclick = () => { lv.shown.add(b.k); renderKeep(); };
       c.append(cv); g.append(c); return;
     }
-    const m = mk('div', 'mine' + (mine.mine ? '' : ' no'), mine.mine || '✏️ 내 말로 한 줄');
-    m.onclick = () => edit(m, mine.mine, '이 가지를 내 말로 한 줄', v => { if (mine.mine) mine.old.push({ t: mine.mine, at: Date.now() }); mine.mine = v; touch(rec); syncSoon(); });
-    c.append(m);
-    const ul = mk('ul'); (b.p || []).forEach(t => ul.append(mk('li', '', t)));
+    if (b.f) c.append(mk('div', 'fm', b.f));
+    (b.s || []).filter(x => 보임(x[2])).forEach(x => { const r = mk('div', 'sg'); r.append(mk('span', 'q', '『' + x[0] + '』'), mk('span', 'a', '→ ' + x[1])); c.append(r); });
     mine.adds.filter(x => !x.off).forEach(x => {
-      const li = mk('li', 'me', x.t + ' '), z = mk('button', '', '✕');
+      const r = mk('div', 'sg me', x.t + ' '), z = mk('button', '', '✕');
       z.onclick = () => { x.off = true; touch(rec); syncSoon(); renderKeep(); };   // 지우지 않고 숨김 (규칙 ④)
-      li.append(z); ul.append(li);
+      r.append(z); c.append(r);
     });
-    if (ul.children.length) c.append(ul);
-    const add = mk('button', 'add', '＋ 살 붙이기');
-    add.onclick = () => edit(add, '', '오답에서 새로 알게 된 것', v => { if (!v) return; mine.adds.push({ id: uid(), t: v, at: Date.now() }); touch(rec); syncSoon(); });
-    c.append(add); my.forEach(p => c.append(probRow(p))); g.append(c);
+    const m = mk('div', 'mine' + (mine.mine ? '' : ' no'), mine.mine || '✏️ 내 말로 한 줄');
+    m.onclick = () => edit(m, mine.mine, '이 칸을 내 말로 한 줄', v => { if (mine.mine) mine.old.push({ t: mine.mine, at: Date.now() }); mine.mine = v; touch(rec); syncSoon(); });
+    const add = mk('button', 'add', '＋ 새 신호 붙이기');
+    add.onclick = () => edit(add, '', '『문제에 나온 문장』 → 어떻게 처리', v => { if (!v) return; mine.adds.push({ id: uid(), t: v, at: Date.now() }); touch(rec); syncSoon(); });
+    c.append(add, m); my.forEach(p => c.append(probRow(p))); g.append(c);
   });
   const loose = ps.filter(p => !branches(key).some(b => b.k === p.br));
-  if (loose.length) { const c = mk('section', 'wb w'); c.append(mk('h4', '', '가지를 안 정한 오답')); loose.forEach(p => c.append(probRow({ ...p, br:null }))); g.append(c); }
-  const own = mk('section', 'wb w'), ob = mk('button', 'add', '＋ 내 가지 만들기'); ob.style.margin = 0;
-  ob.onclick = () => edit(ob, '', '새 가지 이름', v => { if (!v) return; rec.own.push({ k:'own_' + uid(), t: v }); touch(rec); syncSoon(); });
-  own.append(ob); g.append(own);
+  if (loose.length) { const c = mk('section', 'wb w'); c.append(mk('h4', '', '칸을 안 정한 오답')); loose.forEach(p => c.append(probRow({ ...p, br:null }))); g.append(c); }
+  g.append(mk('div', 'wk-tip', '식과 신호는 AI 초안입니다. 풀면서 교재와 다른 곳을 고쳐 가세요.'));
 }
 $('#bWaku').onclick = () => openList('waku');
+$('#bBoard').onclick = () => openList('board');
+
+/* ═════════════ 🔢 문제판 (26-12-23) ═════════════
+   사장님 「문제를 풂(지금은 연습장으로 하고 지우고 하고지우고 해서 머가틀렸고 했는지 남진않고 …)」
+   → 연습장 머리줄 「✓ 맞음」·「✕ 틀림」이 번호마다 남음 · log|probs { p: {'재무회계|3': {'5': [{at, ok}]}} }
+   보낸 오답노트가 있는 번호는 기록이 없어도 틀림으로 봄 · ok:null = 표시 지움 (기록은 남김) */
+function plog() { let r = extra.find(x => x.id === 'log|probs'); if (!r) { r = { id:'log|probs', kind:'log', created: Date.now(), p:{} }; extra.push(r); } return r; }
+function recProb(key, n, ev, on) {
+  const r = plog(), c = r.p[key] = r.p[key] || {}; c[n] = (c[n] || []).filter(e => e.at !== ev.at); if (on) c[n].push(ev);
+  touch(r); syncSoon();
+}
+function probMap(key) {   // {번호: true 맞음 / false 틀림}
+  const o = {}, at = {};
+  for (const p of pages) if (p.kind === 'note' && wkey(p.qs[0]) === key && /^\d+$/.test(p.qs[0].q || '')) { const n = +p.qs[0].q, t = p.qs[0].wrongAt || p.created; if (!at[n] || t >= at[n]) { at[n] = t; o[n] = false; } }
+  Object.entries(plog().p[key] || {}).forEach(([n, ev]) => { const l = [...ev].sort((a, b) => a.at - b.at).pop(); if (l && l.at >= (at[n] || 0)) { if (l.ok == null) delete o[n]; else o[n] = l.ok; } });
+  return o;
+}
+function renderBoard(g, sub) {
+  g.classList.add('waku');
+  const seg = mk('div', 'tabs'); [['go', '누르면 그 문제 풀기'], ['o', '맞음 표시'], ['x', '틀림 표시']].forEach(([k, t]) => { const b = mk('button', (lv.mark || 'go') === k ? 'on' : '', t); b.onclick = () => { lv.mark = k; renderKeep(); }; seg.append(b); });
+  sub.append(seg, mk('small', '', '초록 맞음 · 빨강 틀림 · 이미 푼 것은 「맞음 표시」로 칠해 두세요'));
+  BOOKS['재무회계'].forEach((c, i) => {
+    if (!c[2]) return; const key = '재무회계|' + i, m = probMap(key), box = mk('section', 'bd'), v = Object.values(m);
+    const h = mk('h4', '', chName(c)); h.append(mk('em', '', v.length + ' / ' + c[2] + (v.includes(false) ? ' · 틀림 ' + v.filter(x => !x).length : ''))); box.append(h);
+    const w = mk('div', 'nums');
+    for (let n = 1; n <= c[2]; n++) {
+      const b = mk('button', m[n] === true ? 'o' : m[n] === false ? 'x' : '', n);
+      b.onclick = () => {
+        const k = lv.mark || 'go';
+        if (k === 'go') { const mp = MAIN(); if (mp.strokes.length && !confirm('연습장에 쓰던 글씨가 있습니다. 비우고 이 문제를 띄울까요?\n(되돌리기로 살릴 수 있습니다)')) return; closeList(); go(pages.indexOf(mp)); return clearMain({ subj:'재무회계', ch:i, q:String(n), re:null }); }
+        const ok = k === 'o'; recProb(key, n, { at: Date.now(), ok: m[n] === ok ? null : ok }, true); renderKeep();
+      };
+      w.append(b);
+    }
+    box.append(w); g.append(box);
+  });
+}
+
+/* ═════════════ 🛟 노트 백업 (26-12-23) ═════════════
+   사장님 「기존에 올렸던 연습장이랑 이어짓기 했는데 기존 오답노트가 다 사라짐 머야」
+   아이패드는 홈 화면 아이콘 · 사파리 · 다른 앱에서 연 화면마다 저장 공간이 따로 → 다른 화면으로 열면 노트가 없는 것처럼 보임
+   → 이어진 연습장은 노트를 글씨까지 서버에 넣고, 여기에 없는 노트는 가져옴 (어느 화면으로 열어도 같음)
+   ⚠️ 더 새것만 넣고 가져옴 (upd) · 연습장 한 장(main)은 화면마다 따로라 안 옮김 · 푼 기록(log)은 합침 · 지우는 길 없음 */
+let bkBusy = false, bkInfo = '';
+const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); };
+async function pack(o) {
+  const t = JSON.stringify(o); if (!window.CompressionStream) return 'j' + b64(new TextEncoder().encode(t));
+  return 'g' + b64(new Uint8Array(await new Response(new Blob([t]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()));
+}
+async function unpack(z) {
+  const u = Uint8Array.from(atob(z.slice(1)), c => c.charCodeAt(0));
+  return JSON.parse(z[0] === 'j' ? new TextDecoder().decode(u) : await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+}
+function mergeLog(a, b) {   // a 에 b 를 합침 — 날짜는 큰 쪽, 문제 기록은 모두
+  let ch = false;
+  Object.entries(b.d || {}).forEach(([k, v]) => { const x = a.d[k] = a.d[k] || { ok:0, ng:0, sec:0 }; for (const f of ['ok', 'ng', 'sec']) if (v[f] > x[f]) { x[f] = v[f]; ch = true; } });
+  Object.entries(b.p || {}).forEach(([k, c]) => Object.entries(c).forEach(([n, ev]) => { const t = a.p[k] = a.p[k] || {}, l = t[n] = t[n] || []; ev.forEach(e => { if (!l.some(x => x.at === e.at)) { l.push(e); ch = true; } }); }));
+  return ch;
+}
+async function backup() {
+  if (bkBusy || !linked() || DB.bad) return; bkBusy = true;
+  try {
+    flush();
+    const r = await homePost({ a:'bkList', pt: linked() }); if (!r.ok) return;
+    const srv = new Map(r.list.map(x => [x.id, x])), mine = () => [...pages.filter(p => p.kind !== 'main'), ...extra]; let got = 0;
+    for (const x of r.list) {
+      const l = mine().find(p => p.id === x.id); if (l && (l.upd || 0) >= x.upd) continue;
+      const parts = []; for (let i = 0; i < x.n; i++) { const g = await homePost({ a:'bkGet', pt: linked(), id: x.id, i }); if (!g.ok || g.upd !== x.upd) break; parts.push(g.z); }
+      if (parts.length !== x.n) continue;   // 올리는 중이던 것 — 다음에
+      const o = await unpack(parts.join('')); if (!o || o.id !== x.id || !o.kind || o.kind === 'main') continue;
+      if (o.kind === 'log') { const a = l || o; if (l) { if (mergeLog(l, o)) l.upd = Date.now(); else l.upd = Math.max(l.upd, x.upd); } else extra.push(o); DB.put(a); continue; }
+      if (l) { if (l === P()) continue; Object.keys(l).forEach(k => delete l[k]); Object.assign(l, o); } else (o.kind === 'waku' ? extra : pages).push(o);
+      DB.put(l || o); if (!l && o.kind === 'note') got++;
+    }
+    for (const p of mine()) {
+      if (!p.upd) p.upd = p.created || 1;
+      const s = srv.get(p.id); if (s && s.upd >= p.upd) continue;
+      const upd = p.upd, z = await pack(p), n = Math.ceil(z.length / 700000); if (n > 40) continue;
+      for (let i = n - 1; i >= 0; i--) { const q = await homePost({ a:'bkPut', pt: linked(), id: p.id, upd, i, n, z: z.slice(i * 700000, (i + 1) * 700000) }); if (!q.ok) throw 0; }   // 첫 조각을 맨 나중에 = 다 올라간 표시
+    }
+    const n = pages.filter(p => p.kind === 'note').length; bkInfo = ' · 백업됨'; showInfo();
+    if (got) { toast('오답노트 ' + got + '장을 가져왔습니다 (모두 ' + n + '장)'); if ($('#list').classList.contains('show')) renderKeep(); }
+  } catch (_) { bkInfo = ' · 백업 못 함'; showInfo(); } finally { bkBusy = false; }
+}
+function showInfo() { $('#ver').textContent = '판 ' + VER + ' · 노트 ' + pages.filter(p => p.kind === 'note').length + '장 · ' + (linked() ? (pref('linkName') || '') + ' 이어짐' + bkInfo : '이어지지 않음'); }
+
 
 /* ═════════════ 🔗 세무사 합격비법과 잇기 (26-12-22) ═════════════
    합격비법(paranote)에서 만든 번호 8자리 → 이 아이패드 전용 표(토큰)를 받아 여기 저장 → 요약만 보냄
@@ -1602,7 +1716,7 @@ const HOME_API = 'https://paranote.netlify.app/.netlify/functions/home-api';
 let syncT = 0;
 const linked = () => pref('link');
 async function homePost(body) {
-  const r = await fetch(HOME_API, { method:'POST', headers:{ 'content-type':'text/plain' }, body: JSON.stringify(body), keepalive: true });
+  const r = await fetch(HOME_API, { method:'POST', headers:{ 'content-type':'text/plain' }, body: JSON.stringify(body), keepalive: JSON.stringify(body).length < 60000 });
   return r.json();
 }
 function summary() {
@@ -1610,6 +1724,8 @@ function summary() {
   Object.entries(lg ? lg.d : {}).forEach(([k, v]) => { if (k >= from) days[k] = v; });
   return {
     days, notes: pages.filter(p => p.kind === 'note').length,
+    nc: (() => { const m = new Map(); pages.filter(p => p.kind === 'note').forEach(p => { const q = p.qs[0], c = chOf(q), t = q.subj ? (c ? short(q.subj) + ' ' + chShort(c) : q.subj) : '과목 안 정함'; m.set(t, (m.get(t) || 0) + 1); }); return [...m].map(([t, n]) => ({ t, n })); })(),
+    pr: Object.fromEntries(BOOKS['재무회계'].map((c, i) => { const m = probMap('재무회계|' + i), k = v => Object.keys(m).filter(n => m[n] === v).map(Number); return ['재무회계|' + i, { o: k(true), x: k(false) }]; }).filter(([, v]) => v.o.length || v.x.length)),
     waku: Object.keys(WAKU).map(key => {
       const [subj, ch] = key.split('|'), ps = probsOf(key), rec = wrec(key);
       return { subj, t: chName(BOOKS[subj][ch]), br: branches(key).map(b => { const my = ps.filter(p => p.br === b.k);
@@ -1620,7 +1736,8 @@ function summary() {
 }
 async function syncNow() {
   clearTimeout(syncT); syncT = 0;
-  if (!linked()) return;
+  if (!linked() || DB.bad) return;   // 다 못 읽었으면 빈 요약으로 덮지 않음
+  backup();
   try {
     const r = await homePost({ a:'paper', pt: linked(), data: summary() });
     if (r.ok) pref('syncNeed', ''); else if (r.unlink) { pref('link', ''); pref('linkName', ''); toast('합격비법과 이어진 것이 풀렸습니다 — 다시 이어 주세요'); }
@@ -1686,7 +1803,9 @@ new ResizeObserver(resize).observe(paper);
   const ok = await DB.open();
   if (!ok) toast('이 브라우저에서는 저장이 안 됩니다');
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
-  const all = await DB.all();
+  let all = await DB.all();
+  if (DB.bad) { DB.bad = false; await new Promise(r => setTimeout(r, 800)); all = await DB.all(); }
+  if (DB.bad) return void ($('#heads').innerHTML = '<p style="margin:70px 24px;font-size:18px;line-height:1.6">저장된 노트를 읽지 못했습니다. <b>노트가 지워진 것은 아닙니다.</b><br>앱을 완전히 닫았다가 다시 열어 주세요.</p>');
   extra = all.filter(x => x.kind === 'waku' || x.kind === 'log');   // 장이 아닌 기록은 따로
   pages = all.filter(x => !extra.includes(x)).sort((a, b) => a.created - b.created);
   // 옛 장 옮겨 담기 — 지우는 것 없음 (옛 칸은 그대로 두고 새 칸만 더함)
@@ -1722,7 +1841,7 @@ new ResizeObserver(resize).observe(paper);
   cur = pages.indexOf(MAIN());   // 늘 연습장에서 시작
   renderHeads(); resize(); syncBtns(); tick();
   if (cpos.open) setCalc(true);
-  $('#ver').textContent = '판 ' + VER;
+  showInfo();
   setTimeout(checkVer, 1500);
   if (linked()) setTimeout(syncNow, 3000);   // 열 때 한 번 — 못 보낸 것도 이때 다시
 })();
