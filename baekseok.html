@@ -275,7 +275,7 @@ button:focus-visible,summary:focus-visible,.ghost:focus-within{outline:2px solid
       문제가 생기면 기존 앱으로 돌아갈 수 있어야 합니다 (사장님 방침 26-10-01).
       서버는 같은 곳·같은 형식을 씁니다.
    ══════════════════════════════════════════════════════════ */
-const APP_VERSION = '2026-12-12-v39';
+const APP_VERSION = '2026-12-22-v40';
 
 /* ── 매장 설정: 원당은 이 덩어리만 바꿔서 만듭니다 ── */
 const STORE = {
@@ -626,7 +626,7 @@ function rToday(){
       ${noMeatIn&&!mt.recv?'':task(mt.recv?'ok':'idle','고기 입고 입력', mt.recv?시분(mt.recv)+' 보냄':'15:00까지', mt.recv?'완료':'대기', mt.recv?'ok':'wait','t-meat','recv')}
       ${task(S.food.sent?'ok':'bad','식자재 발주', S.food.sent?(String(S.food.sent).includes('예약')?S.food.sent:S.food.sent+' 보냄'):미락휴무중()?`미락 휴무 — 담으면 ${미락휴무중().sendAt}에 나감`:미락마지막날()?'🔴 오늘이 미락 마지막 발주 · 21:50에 보내기':'미락 21:50에 보내기 (22:30 마감)', S.food.sent?'완료':'남음', S.food.sent?'ok':'warn','t-food')}
       ${STORE.liquorDays.includes(WD)?(()=>{ const st=sentOf('주류'); return task(st?'ok':'bad','🍶 주류 발주', st?st+' 보냄':'오늘은 주류 발주하는 날', st?'완료':'남음', st?'ok':'warn','t-food','주류'); })():''}
-      ${noMeat?'':task(mt.order?'ok':'bad','고기 발주', mt.order?시분(mt.order)+' 보냄':'22:00까지', mt.order?'완료':'남음', mt.order?'ok':'warn','t-meat','order')}
+      ${noMeat?'':task(mt.order?'ok':'bad',WD===6?'고기 재고 (기록만)':'고기 재고·발주', mt.order?시분(mt.order)+' 올림':'22:00까지', mt.order?'완료':'남음', mt.order?'ok':'warn','t-meat','order')}
       ${task(S.close.done?'ok':'idle','마감 체크', S.close.done?'완료':'영업 끝나고', S.close.done?'완료':'저녁', S.close.done?'ok':'wait','t-close','close')}
     </div>
 
@@ -731,25 +731,25 @@ function rMeat(){
   const chips=(path)=>`<div class="chips">${MEAT_EXTRAS.map(x=>`<button class="chip" data-act="chip" data-path="${path}" data-v="${x}" aria-pressed="${get(path).includes(x)}">${x}</button>`).join('')}</div>`;
   if(m.mode==='order'){
     const c=meatCalc();
-    el.innerHTML = seg + (STORE.noMeatOrderDays.includes(WD)?`<div class="banner red"><span class="em">🚫</span><div><b>오늘은 고기 발주 없는 날</b><span>입력하지 않아도 됩니다</span></div></div>`:'') + (isMon?`<div class="banner warn"><span class="em">⚠️</span><div><b>월요일 발주 — 업체 화요일 휴무</b><span>저장해 두면 화요일 20:00에 자동 발송, 수요일 납품</span></div></div>`:'')
-    + (m.sent.order?`<div class="banner green"><span class="em">✅</span><div><b>오늘 고기 발주 나감 · ${시분(m.sent.order)}</b><span>잘못 넣었으면 고쳐서 다시 보내세요. 업체에 「⚠️ 정정」 문자로 갑니다</span></div></div>`:'')
+    el.innerHTML = seg + (토기록일()?`<div class="banner green"><span class="em">📝</span><div><b>토요일은 재고 기록만</b><span>업체에 아무것도 안 갑니다. 발주는 일요일에 넣습니다</span></div></div>`:'') + (STORE.noMeatOrderDays.includes(WD)?`<div class="banner red"><span class="em">🚫</span><div><b>오늘은 고기 발주 없는 날</b><span>입력하지 않아도 됩니다</span></div></div>`:'') + (isMon?`<div class="banner warn"><span class="em">⚠️</span><div><b>월요일 발주 — 업체 화요일 휴무</b><span>저장해 두면 화요일 20:00에 자동 발송, 수요일 납품</span></div></div>`:'')
+    + (m.sent.order?`<div class="banner green"><span class="em">✅</span><div><b>${토기록일()?'오늘 재고 기록됨':'오늘 재고·발주 올림'} · ${시분(m.sent.order)}</b><span>잘못 넣었으면 고쳐서 다시 올리세요${토기록일()?'':'. 업체에 이미 보낸 발주가 있으면 「⚠️ 정정」 문자로 갑니다'}</span></div></div>`:'')
     + `<h2>곱창 재고</h2><p class="hint">지금 남은 양을 보 단위로 적어 주세요.</p>
       <div class="list">
         <div class="row"><span class="main">쓰고 있는 것<span class="sub">현재 홀 사용 중</span></span>${valBtn('meat.order.use','보','쓰고 있는 곱창')}</div>${요일칸('use')}
         <div class="row"><span class="main">연육 완료<span class="sub">냉장 보관 완료분</span></span>${valBtn('meat.order.done','보','연육 완료')}</div>${요일칸('done')}
         <div class="row"><span class="main">연육 중<span class="sub">현재 진행분</span></span>${valBtn('meat.order.ing','보','연육 중')}</div>${요일칸('ing')}
       </div>
-      <div class="calc num"><div class="sm">곱창 발주 (자동 계산)</div><div class="big">${c.order===0?'오늘은 안 시킴':c.order+'보'}</div><div class="sm">${c.auto?`매출 흐름으로 계산 · 다음 차례까지 쓸 양 ${PLAN.필요}보 / 그때 남을 재고 ${PLAN.가진}보${(PLAN.이유||[]).length?' · '+PLAN.이유.join(' · '):''}`:`${DAY[WD]}요일 목표 ${c.target}보 − 재고 ${c.total}보 · 계산 중…`}</div></div>
+      ${토기록일()?'':`<p class="hint">곱창은 재고만 올리면 <b>알아서 발주됩니다</b>. 넉넉하면 업체에 안 보냅니다.</p>`}
       ${c.auto&&(PLAN.경고||[]).length?`<div class="banner warn"><span class="em">🕰</span><div><b>오래된 곱창 먼저</b><span>${PLAN.경고.join('<br>')}</span></div></div>`:''}
-      <h2>대창 · 막창</h2><p class="hint">발주할 수량을 직접 적어 주세요.</p>
+      ${토기록일()?'':`<h2>대창 · 막창</h2><p class="hint">발주할 수량을 직접 적어 주세요.</p>
       <div class="list">
         <div class="row"><span class="main">대창</span>${valBtn('meat.order.dc','보','대창 발주')}</div>
         <div class="row"><span class="main">막창<span class="sub">${m.order.mcMax?'업체 가용물량 전량':''}</span></span>
           <button class="icon-btn ${m.order.mcMax?'on':''}" data-act="mcmax" aria-pressed="${m.order.mcMax}">최대치</button>
           ${m.order.mcMax?'':valBtn('meat.order.mc','보','막창 발주')}</div>
       </div>
-      <h2>추가 주문</h2>${chips('meat.order.extras')}
-      <button class="big-btn" data-act="sendmeat" data-v="order" ${m.sent.order?'style="background:var(--warm)"':''}>${m.sent.order?'✏️ 정정해서 보내기':(c.order===0&&!(+m.order.dc||+m.order.mc||m.order.mcMax||m.order.extras.length)?'재고 올리기 (오늘 발주 없음)':'발주 보내기')}</button>`;
+      <h2>추가 주문</h2>${chips('meat.order.extras')}`}
+      <button class="big-btn" data-act="sendmeat" data-v="order" ${m.sent.order?'style="background:var(--warm)"':''}>${m.sent.order?'✏️ 고쳐서 다시 올리기':토기록일()?'재고 올리기 (기록만)':'재고·발주 올리기'}</button>`;
     계획예약();
   } else {
     el.innerHTML = seg
@@ -766,11 +766,13 @@ function rMeat(){
       <button class="big-btn" data-act="sendmeat" data-v="recv" ${m.sent.recv?'style="background:var(--warm)"':''}>${m.sent.recv?'✏️ 정정해서 보내기':'입고 보내기'}</button>`;
   }
 }
+/* 📝 26-12-22 사장님 「토요일은 정말 지금 체계를 잡기 위한거니까 기록만해」 · 서버(발주 GAS)도 토요일이면 업체에 안 보냄 */
+function 토기록일(){ return WD===6; }
 function meatMsg(kind){
   const d=`${BD.getMonth()+1}/${BD.getDate()}(${DAY[WD]})`;
-  if(kind==='order'){ const o=S.meat.order,c=meatCalc();
-    if(c.order===0&&!(+o.dc||+o.mc||o.mcMax||o.extras.length)) return `[백석 고기 재고] ${d}\n오늘은 업체에 안 보냅니다 — 곱창 넉넉\n재고 ${c.total}보만 기록합니다`;
-    return `[백석 고기 발주] ${d}\n곱창 ${c.order}보 (재고 ${c.total}${c.auto?' · 매출 흐름 계산':' / 목표 '+c.target})\n대창 ${o.dc??0}보\n막창 ${o.mcMax?'최대치':(o.mc??0)+'보'}${o.extras.length?'\n추가: '+o.extras.join(', '):''}`; }
+  if(kind==='order'){ const o=S.meat.order,c=meatCalc(), 재고=`쓰는 것 ${o.use??0} · 연육 완료 ${o.done??0} · 연육 중 ${o.ing??0} (모두 ${c.total}보)`;
+    if(토기록일()) return `[백석 고기 재고] ${d}\n${재고}\n기록만 합니다 — 업체에 안 갑니다`;
+    return `[백석 고기 재고·발주] ${d}\n${재고}\n곱창: 자동으로 정해서 보냄\n대창 ${o.dc??0}보\n막창 ${o.mcMax?'최대치':(o.mc??0)+'보'}${o.extras.length?'\n추가: '+o.extras.join(', '):''}`; }
   const r=S.meat.recv;
   return `[백석 고기 입고] ${d}\n곱창 ${r.gc??0}보 · 대창 ${r.dc??0}보 · 막창 ${r.mc??0}보\n박스 ${r.box??0}개${r.extras.length?'\n기타: '+r.extras.join(', '):''}`;
 }
@@ -1426,19 +1428,19 @@ document.addEventListener('click', async e=>{
           document.querySelectorAll('.dayrow').forEach((r,i)=>{ const 비었나=!r.querySelector('[aria-pressed="true"]'); r.classList.toggle('need',비었나); });
           const 첫=document.querySelector('.dayrow.need'); if(첫) 첫.scrollIntoView({block:'center',behavior:'smooth'}); break; } }
       const 정정 = S.meat.sent[k];
-      openSheet(`<h2>${정정?'✏️ 정정 — ':''}${k==='order'?'사장님·업체에 갈 문자':'사장님·업체에 갈 입고 알림'}</h2>${정정?`<div class="banner warn"><span class="em">⚠️</span><div><b>오늘 이미 보낸 ${k==='order'?'발주':'입고'}가 있습니다</b><span>이걸 보내면 「⚠️ 정정 — 앞서 보낸 것 대신 이것」으로 갑니다${k==='recv'?'. 고기값도 이것으로만 잡힙니다':''}</span></div></div>`:''}<div class="sentbox num">${esc(msg)}</div><button class="big-btn" data-act="sendmeatok" data-v="${k}" ${정정?'style="background:var(--warm)"':''}>${정정?'정정 보내기':(k==='order'?'발주 보내기':'입고 보내기')}</button><button class="link-btn" data-act="close">고치기</button>`); break; }
+      openSheet(`<h2>${정정?'✏️ 정정 — ':''}${k==='order'?'이대로 올릴까요?':'사장님·업체에 갈 입고 알림'}</h2>${정정?`<div class="banner warn"><span class="em">⚠️</span><div><b>오늘 이미 올린 ${k==='order'?'재고·발주':'입고'}가 있습니다</b><span>${k==='order'?(토기록일()?'이걸로 바뀝니다':'이걸로 바뀝니다. 업체에 이미 보낸 발주가 있으면 정정 문자가 갑니다'):`이걸 보내면 「⚠️ 정정 — 앞서 보낸 것 대신 이것」으로 갑니다. 고기값도 이것으로만 잡힙니다`}</span></div></div>`:''}<div class="sentbox num">${esc(msg)}</div><button class="big-btn" data-act="sendmeatok" data-v="${k}" ${정정?'style="background:var(--warm)"':''}>${k==='order'?'올리기':정정?'정정 보내기':'입고 보내기'}</button><button class="link-btn" data-act="close">고치기</button>`); break; }
     case 'sendmeatok': { if(b.disabled) break; b.disabled=true;
       const k=b.dataset.v, o=S.meat.order, r=S.meat.recv, n=v=>+v||0;
       const body = k==='order'
-        ? {type:'order',branch:STORE.meatBranch,gc_use:n(o.use),gc_done:n(o.done),gc_ing:n(o.ing),dc:n(o.dc),mc:o.mcMax?0:n(o.mc),mc_max:!!o.mcMax,extras:o.extras,days:Object.fromEntries(['use','done','ing'].map(k=>[k,((o.days||{})[k]||[]).slice(0,요일수(o[k]))])),gc_plan:(meatCalc().auto?meatCalc().order:undefined),date:realDateStr(),monday_delay:new Date().getDay()===1}
+        ? {type:'order',branch:STORE.meatBranch,gc_use:n(o.use),gc_done:n(o.done),gc_ing:n(o.ing),...(토기록일()?{dc:0,mc:0,mc_max:false,extras:[]}:{dc:n(o.dc),mc:o.mcMax?0:n(o.mc),mc_max:!!o.mcMax,extras:o.extras}),days:Object.fromEntries(['use','done','ing'].map(k=>[k,((o.days||{})[k]||[]).slice(0,요일수(o[k]))])),date:realDateStr(),monday_delay:new Date().getDay()===1}
         : {type:'stock',branch:STORE.meatBranch,gc:n(r.gc),dc:n(r.dc),mc:n(r.mc),bs:n(r.box),extras:r.extras,date:realDateStr()};
       const sig = 'meat:'+JSON.stringify(body);
       // 똑같은 내용은 정정이 아닙니다 — 이미 들어갔으니 안 보냅니다 (서버도 3분 안 같은 내용은 건너뜀)
       // 숫자를 하나라도 고쳤으면 내용이 달라서 바로 정정으로 나갑니다
       if(recentSame(sig)){ closeSheet(); toast('방금 똑같은 내용이 이미 들어갔습니다'); break; }
       markSent(sig);
-      if(k==='order') 계획읽기(true);   /* 6일째 곱창이 있으면 사장님께 한 번 알림 */
-      S.meat.sent[k]=hhmm(); meatOp=Date.now(); setTimeout(readMeat,21000); save(); closeSheet(); rerender(); toast(k==='order'?'고기 발주 보냄':'입고 보냄');
+      /* 곱창 몇 보 · 6일째 알림은 발주 GAS 가 뒤에서 (26-12-22 사장님 「계산은 굳이 직원이 봐야 의미없어. 뒤에서해야해」) */
+      S.meat.sent[k]=hhmm(); meatOp=Date.now(); setTimeout(readMeat,21000); save(); closeSheet(); rerender(); toast(k==='order'?(토기록일()?'재고 기록함':'올렸습니다 — 발주는 자동으로 나갑니다'):'입고 보냄');
       API.post(STORE.orderGas, body).catch(()=>toast('⚠️ 인터넷이 끊겨 못 보냈을 수 있습니다. 20초 뒤 상태를 보세요'));
       break; }
 
