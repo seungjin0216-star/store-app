@@ -293,7 +293,7 @@ window.PF=(function(){function $(e,t,u,x=h=>h){return e*x(.5-t*(.5-u))}function 
 <script>
 'use strict';
 // 🔴 고칠 때마다 이 판 이름을 바꿀 것 — 아이패드가 이걸 보고 새 판으로 바꿈 (아래 「새 판 확인」)
-const VER = '26-12-22a';
+const VER = '26-12-23a';
 // 종이 가로 = 1000 (좌표 단위). 세로는 장마다 늘어남 (p.h · 처음 1414 = A4)
 // 좌표를 이 단위로 저장 → 화면을 돌려도 글씨 자리 그대로
 const LW = 1000, PAGE = 1414, HH = 58;   // HH = 문제 칸 머리줄 높이
@@ -334,7 +334,9 @@ const BOOKS = {
   //   장 번호가 숫자가 아니면 그 이름 그대로 보여 줌 (부록과 같은 방식) · 토익은 문제 번호 없이도 보낼 수 있음
   '토익': [['단어', '', 0], ['문법', '', 0]]
 };
+// 26-12-23 사장님 「토익패스했고」 → 토익은 보낸 노트가 있을 때만 보임 (노트는 그대로)
 const SUBJ = Object.keys(BOOKS);
+const subjs = () => SUBJ.filter(x => x !== '토익' || pages.some(p => p.kind === 'note' && p.qs[0].subj === x));
 const short = s => s === '세법' ? '세법' : s.slice(0, 2);
 function chOf(q) { const b = BOOKS[q.subj]; return b && q.ch != null ? b[q.ch] : null; }
 const isNo = c => /^\d+$/.test(c[0]);   // 숫자 장(제01장) · 아니면 이름 장(부록 · 단어 · 문법)
@@ -997,7 +999,7 @@ function closePick() { $('#pick').classList.remove('show'); }
 function renderPick() {
   const q = pickQ;
   $('#pickTabs').innerHTML = '';
-  SUBJ.forEach(s => {
+  subjs().forEach(s => {
     const b = document.createElement('button'); b.textContent = s; b.classList.toggle('on', s === pickSubj);
     b.onclick = () => { pickSubj = s; renderPick(); };
     $('#pickTabs').append(b);
@@ -1146,7 +1148,7 @@ function renderList() {
 
   const wrong = pages.filter(p => p.kind === 'note').map(p => ({ p, q: p.qs[0] }));
   const tabs = document.createElement('div'); tabs.className = 'tabs';
-  SUBJ.forEach(s => {
+  subjs().forEach(s => {
     const b = document.createElement('button'), n = wrong.filter(w => w.q.subj === s).length;
     b.textContent = s + (n ? ' ' + n : ''); b.classList.toggle('on', s === lv.subj);
     b.onclick = () => { lv.subj = s; lv.ch = undefined; renderList(); };
