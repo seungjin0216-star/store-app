@@ -311,7 +311,7 @@ window.PF=(function(){function $(e,t,u,x=h=>h){return e*x(.5-t*(.5-u))}function 
 <script>
 'use strict';
 // 🔴 고칠 때마다 이 판 이름을 바꿀 것 — 아이패드가 이걸 보고 새 판으로 바꿈 (아래 「새 판 확인」)
-const VER = '26-12-23b';
+const VER = '26-12-23c';
 // 종이 가로 = 1000 (좌표 단위). 세로는 장마다 늘어남 (p.h · 처음 1414 = A4)
 // 좌표를 이 단위로 저장 → 화면을 돌려도 글씨 자리 그대로
 const LW = 1000, PAGE = 1414, HH = 58;   // HH = 문제 칸 머리줄 높이
@@ -1664,7 +1664,7 @@ function renderBoard(g, sub) {
    아이패드는 홈 화면 아이콘 · 사파리 · 다른 앱에서 연 화면마다 저장 공간이 따로 → 다른 화면으로 열면 노트가 없는 것처럼 보임
    → 이어진 연습장은 노트를 글씨까지 서버에 넣고, 여기에 없는 노트는 가져옴 (어느 화면으로 열어도 같음)
    ⚠️ 더 새것만 넣고 가져옴 (upd) · 연습장 한 장(main)은 화면마다 따로라 안 옮김 · 푼 기록(log)은 합침 · 지우는 길 없음 */
-let bkBusy = false, bkInfo = '';
+let bkBusy = false, bkInfo = '', bkOk = false;   // bkOk = 서버 노트를 한 번 다 살펴봄
 const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); };
 async function pack(o) {
   const t = JSON.stringify(o); if (!window.CompressionStream) return 'j' + b64(new TextEncoder().encode(t));
@@ -1695,6 +1695,7 @@ async function backup() {
       if (l) { if (l === P()) continue; Object.keys(l).forEach(k => delete l[k]); Object.assign(l, o); } else (o.kind === 'waku' ? extra : pages).push(o);
       DB.put(l || o); if (!l && o.kind === 'note') got++;
     }
+    bkOk = true;
     for (const p of mine()) {
       if (!p.upd) p.upd = p.created || 1;
       const s = srv.get(p.id); if (s && s.upd >= p.upd) continue;
@@ -1737,14 +1738,15 @@ function summary() {
 async function syncNow() {
   clearTimeout(syncT); syncT = 0;
   if (!linked() || DB.bad) return;   // 다 못 읽었으면 빈 요약으로 덮지 않음
-  backup();
+  /* 26-12-23 갓 이은 빈 화면이 「노트 0장」 요약으로 진짜 기록을 덮지 않게 — 서버 노트를 먼저 가져온 뒤에만 요약을 보냄 */
+  if (bkOk) backup(); else { await backup(); if (!bkOk) return void pref('syncNeed', '1'); }
   try {
     const r = await homePost({ a:'paper', pt: linked(), data: summary() });
     if (r.ok) pref('syncNeed', ''); else if (r.unlink) { pref('link', ''); pref('linkName', ''); toast('합격비법과 이어진 것이 풀렸습니다 — 다시 이어 주세요'); }
   } catch (_) {}   // 인터넷이 없으면 syncNeed 가 남아 다음에 다시
 }
 function syncSoon() { if (!linked()) return; pref('syncNeed', '1'); clearTimeout(syncT); syncT = setTimeout(syncNow, 8000); }
-document.addEventListener('visibilitychange', () => { if (document.hidden && syncT) syncNow(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (syncT) syncNow(); } else if (linked()) backup(); });   // 다시 볼 때 다른 화면에서 쓴 노트를 받아 옴
 $('#link').onclick = () => {
   closeMenu();
   $('#linkMsg').textContent = linked() ? '지금 ' + (pref('linkName') || '') + ' 님의 합격비법과 이어져 있습니다. 다른 사람 것으로 바꾸려면 새 번호를 넣으세요.'
@@ -1752,16 +1754,24 @@ $('#link').onclick = () => {
   $('#linkIn').value = ''; $('#linkp').classList.add('show'); $('#linkIn').focus();
 };
 $('#linkX').onclick = () => $('#linkp').classList.remove('show');
+async function pair(code) {
+  const r = await homePost({ a:'paperPair', code });
+  if (!r.ok) return toast(r.error || '잇지 못했습니다');
+  pref('link', r.pt); pref('linkName', r.name || ''); $('#linkp').classList.remove('show');
+  toast('이어졌습니다 · ' + (r.name || '') + ' — 노트를 가져오는 중'); await syncNow(); showInfo();
+}
 $('#linkGo').onclick = async () => {
   const code = $('#linkIn').value.replace(/\s/g, '').toUpperCase(); if (code.length !== 8) return toast('번호는 8자리입니다');
   $('#linkGo').disabled = true;
-  try {
-    const r = await homePost({ a:'paperPair', code });
-    if (!r.ok) return toast(r.error || '잇지 못했습니다');
-    pref('link', r.pt); pref('linkName', r.name || ''); $('#linkp').classList.remove('show');
-    await syncNow(); toast('이어졌습니다 · ' + (r.name || ''));
-  } catch (_) { toast('인터넷 연결을 확인해 주세요'); } finally { $('#linkGo').disabled = false; }
+  try { await pair(code); } catch (_) { toast('인터넷 연결을 확인해 주세요'); } finally { $('#linkGo').disabled = false; }
 };
+/* 합격비법의 「연습장 열기」로 온 것 (#link=번호) — 이어지지 않은 화면만 이음. 이미 이어져 있으면 남의 번호로 안 바뀜 */
+function fromHome() {
+  const m = location.hash.match(/^#link=([A-Z2-9]{8})$/); if (!m) return false;
+  history.replaceState(null, '', location.pathname);
+  if (linked()) return false;
+  pair(m[1]).catch(() => toast('인터넷 연결을 확인해 주세요')); return true;
+}
 
 /* ── 알림 ─────────────────────────────── */
 let toT = 0;
@@ -1843,7 +1853,7 @@ new ResizeObserver(resize).observe(paper);
   if (cpos.open) setCalc(true);
   showInfo();
   setTimeout(checkVer, 1500);
-  if (linked()) setTimeout(syncNow, 3000);   // 열 때 한 번 — 못 보낸 것도 이때 다시
+  if (!fromHome() && linked()) setTimeout(syncNow, 3000);   // 열 때 한 번 — 못 보낸 것도 이때 다시
 })();
 </script>
 </body>
