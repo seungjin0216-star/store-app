@@ -165,6 +165,19 @@ button.on .dot{box-shadow:0 0 0 2px var(--bar),0 0 0 4px var(--onT)}
 .gp{display:flex;gap:8px;margin:12px 0 8px}.gp button{flex:1;height:54px;font-size:26px;border:1px solid var(--line);border-radius:12px;background:#fff}.gp .go{flex:1.6;font-size:16px;background:var(--accent)}.gr small{color:var(--mute)}
 .wc{grid-column:1/-1}.wc .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:4px 26px}.wc h4{font-size:17px;border-bottom:3px solid var(--ink);padding-bottom:5px}
 .wc .ln{padding:6px 0;border-bottom:1px solid var(--line);font-size:15.5px;font-weight:600;line-height:1.45;white-space:pre-wrap}.wc .ln.r{color:#d22f27}.wc .ln.b{color:#1f4fd1}
+.sheetw{grid-column:1/-1;background:#fffefb;border:1px solid var(--line);border-radius:14px;padding:22px 26px 16px}
+.sheetw h2{margin:0 0 12px;font-size:26px}.sheetw .hd{padding-bottom:14px;border-bottom:2px solid var(--ink)}
+.sheetw .cs{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr)}.sheetw .cs>div{padding:16px 0 8px 24px}.sheetw .cs>div:first-child{padding:16px 20px 8px 0;border-right:2px solid var(--ink)}
+.sheetw h3{margin:0 0 12px;font-size:21px}.sheetw .blk{position:relative;margin-bottom:20px;padding-right:34px}
+.sheetw .m{font-size:19.5px;font-weight:700;line-height:1.4}.sheetw .m i{font-style:normal;margin-right:8px}.sheetw .x{font-size:18.5px;padding-left:28px;line-height:1.5}
+.sheetw .r{font-size:17px;font-weight:600;line-height:1.45;margin-top:5px;padding-left:28px}.sheetw .hd .r,.sheetw .cs>div:first-child .r{padding-left:0}
+.sheetw .r.cr{color:#d22f27}.sheetw .r.cb,.sheetw .blk.b .m{color:#1f4fd1}.sheetw .r.g{color:#1f7a45}.sheetw .r button{min-width:30px;height:26px;color:var(--mute);font-size:12px;display:inline-flex}
+.sheetw .fr{display:flex;align-items:center;gap:10px;padding:8px 0 4px 28px;font-size:17.5px;font-weight:600}.sheetw .fr div{display:inline-flex;flex-direction:column;text-align:center}.sheetw .fr u{text-decoration:none;border-bottom:2px solid var(--ink);padding:0 8px 3px}.sheetw .fr b{font-weight:600;padding:3px 8px 0}
+.sheetw .ft{border-top:2px solid var(--ink);padding-top:14px}.sheetw .ft .blk{margin:0}.sheetw .lg{margin:14px 0 0;color:var(--mute);font-size:13px}
+.sheetw .pl{position:absolute;right:0;top:0;min-width:30px;width:30px;height:30px;padding:0;color:var(--mute);font-size:18px}.sheetw .ws{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.sheetw .ws button{height:32px;font-size:13px}
+.sheetw .cv{width:100%;height:58px;border-radius:10px;font-size:19px;font-weight:700;color:var(--mute);background:repeating-linear-gradient(135deg,#f3efe6 0 10px,#ece6d9 10px 20px)}
+.sheetw textarea{width:100%;min-height:60px;margin-top:8px;border:1.5px solid var(--accent);border-radius:10px;padding:9px 11px;font:inherit;resize:none;-webkit-user-select:text;user-select:text;touch-action:auto}
+details.bd .wb{margin-top:12px}details.bd .wk-top{margin-top:12px}
 details.bd summary{font-weight:700;font-size:15.5px;cursor:pointer;padding:4px 0}details.bd .note{margin-top:10px;max-width:100%}
 .askb{padding:14px 16px 18px;display:flex;flex-direction:column;gap:9px;overflow:auto}.askb h4{margin:12px 0 0;font-size:14px}.askb small{color:var(--mute);line-height:1.5}.askb #askGo{height:50px;font-size:16.5px}.askb #askSave{height:42px}.askb .row{display:flex;flex-wrap:wrap;gap:6px}.askb .row .on{background:var(--ink);color:#fff}
 .askb textarea,.askb input{font:inherit;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;color:inherit;-webkit-user-select:text;user-select:text;touch-action:auto}.askb textarea{min-height:76px;resize:none}
@@ -340,7 +353,7 @@ window.PF=(function(){function $(e,t,u,x=h=>h){return e*x(.5-t*(.5-u))}function 
 <script>
 'use strict';
 // 🔴 고칠 때마다 이 판 이름을 바꿀 것 — 아이패드가 이걸 보고 새 판으로 바꿈 (아래 「새 판 확인」)
-const VER = '26-12-23d';
+const VER = '26-12-23e';
 // 종이 가로 = 1000 (좌표 단위). 세로는 장마다 늘어남 (p.h · 처음 1414 = A4)
 // 좌표를 이 단위로 저장 → 화면을 돌려도 글씨 자리 그대로
 const LW = 1000, PAGE = 1414, HH = 58;   // HH = 문제 칸 머리줄 높이
@@ -1477,7 +1490,9 @@ let extra = [];                                             // 장이 아닌 기
 const wkey = q => q.subj + '|' + q.ch;
 /* 26-12-23 와꾸는 이제 두 곳: 코드(WAKU) + 이 사람 기록 wdef|과목|장 (서버 백업으로 받음)
    🔴 사장님 손글씨로 만든 와꾸는 코드에 적지 말 것 — 저장소가 공개. wdef 기록으로만 (글자만 · HTML 아님) */
-function defOf(key) { const r = extra.find(x => x.id === 'wdef|' + key), c = WAKU[key]; return r && r.def ? { top:'', ...c, ...r.def, br: r.def.br || (c && c.br) || [] } : c || null; }
+function defOf(key) { const r = extra.find(x => x.id === 'wdef|' + key), c = WAKU[key]; const sh = r && r.def && r.def.sheet; if (sh) return { sheet: sh, br: blocks(sh).filter(b => b.k).map(b => ({ k: b.k, t: b.l })), draft: c || null };
+  return r && r.def ? { top:'', ...c, ...r.def, br: r.def.br || (c && c.br) || [] } : c || null; }
+const blocks = sh => [sh.head, ...sh.cols.flatMap(c => c.b), sh.foot].filter(Boolean);
 const defKeys = () => [...new Set([...Object.keys(WAKU), ...extra.filter(x => String(x.id).startsWith('wdef|')).map(x => x.id.slice(5))])];
 /* 26-12-23 전에 보낸 노트는 문제 오답이 아니라 「그 단원 와꾸를 쭉 적어놓은 것」 (사장님) → 틀린 문제로 안 셈 · 와꾸북 맨 위에 보임 */
 const WK_CUT = Date.UTC(2026, 11, 22, 15);
@@ -1631,6 +1646,7 @@ function renderWaku(g, sub) {
     g.append(d);
   }
   const mineN = wks.filter(p => wkey(p.qs[0]) === key).sort((a, b) => a.created - b.created);
+  if (def && def.sheet) return renderSheet(g, sub, key, def, rec, ps, mineN, [seg]);
   if (def && def.cols && !lv.hide) {   // 내 손글씨 와꾸를 글자로 옮긴 것
     const w = mk('section', 'wA wc'); w.append(mk('h3', '', '✍️ 내 와꾸'), mk('p', '', '내 손글씨를 그대로 옮긴 것 · 파란 줄은 노트에 없어서 더한 것'));
     const cs = mk('div', 'cols'); def.cols.forEach(c => { const d = mk('div'); d.append(mk('h4', '', c.t)); c.s.forEach(x => d.append(mk('div', 'ln ' + (x.c || ''), typeof x === 'string' ? x : x.t))); cs.append(d); }); w.append(cs); g.append(w);
@@ -1676,6 +1692,39 @@ function renderWaku(g, sub) {
   const loose = ps.filter(p => !branches(key).some(b => b.k === p.br));
   if (loose.length) { const c = mk('section', 'wb w'); c.append(mk('h4', '', '칸을 안 정한 오답')); loose.forEach(p => c.append(probRow({ ...p, br:null }))); g.append(c); }
   g.append(mk('div', 'wk-tip', '식과 신호는 AI 초안입니다. 풀면서 교재와 다른 곳을 고쳐 가세요.'));
+}
+/* ── 내 틀 한 장 (26-12-23 (5)) ──
+   사장님 「차입원가 와꾸노트보고있는데, 보기불편해. 너가 그냥 만든거야? 내 손글씨를 보고 내가 이런식의 와꾸를 잡고있구나 올바르다면 이런 와꾸틀에서 쭉 밀어주면되고」
+   → 화면에는 사장님 틀만: 위 = 공통 조건 · 좌우 = 가르기 · 1) 2) 3) 순서 · 함정은 그 자리에 빨강 · 내가 더한 것은 파랑
+   🔴 내 초안(T자·끝 질문·신호 칸)을 다시 펼쳐 섞지 말 것 — 맨 아래에 접어 둠 */
+function renderSheet(g, sub, key, def, rec, ps, notes, drop) {
+  drop.forEach(x => x.remove()); const sh = def.sheet, card = mk('section', 'sheetw');
+  const block = b => {
+    const d = mk('div', 'blk ' + (b.c || '')), id = b.k || b.m;
+    if (lv.hide && !lv.shown.has(id)) { const cv = mk('button', 'cv', (b.n ? b.n + ' ' : '') + '?'); cv.onclick = () => { lv.shown.add(id); renderKeep(); }; d.append(cv); return d; }
+    const m = mk('div', 'm'); if (b.n) m.append(mk('i', '', b.n)); m.append(document.createTextNode(b.m)); d.append(m);
+    if (b.x) d.append(mk('div', 'x', b.x));
+    if (b.fr) { const f = mk('div', 'fr'), z = mk('div'); f.append(mk('span', '', '이자율 =')); z.append(mk('u', '', b.fr[0]), mk('b', '', b.fr[1])); f.append(z); d.append(f); }
+    (b.r || []).forEach(r => d.append(mk('div', 'r c' + (r.c || ''), r.t)));
+    if (!b.k) return d;
+    const my = rec.b[b.k] || { adds:[] };
+    my.adds.filter(x => !x.off).forEach(x => { const r = mk('div', 'r g', (x.q ? x.q + '번 ' : '') + x.t + ' '), z = mk('button', '', '✕'); z.onclick = () => { x.off = true; touch(rec); syncSoon(); renderKeep(); }; r.append(z); d.append(r); });
+    if (my.mine) d.append(mk('div', 'r g', my.mine));
+    const w = ps.filter(p => p.br === b.k); if (w.length) { const r = mk('div', 'ws'); w.forEach(p => { const c = mk('button', 'chip', qName(p) + (p.due ? ' 틀림' : ' ✓')); c.onclick = () => startRe(p.n); r.append(c); }); d.append(r); }
+    const add = mk('button', 'pl', '＋'); add.setAttribute('aria-label', '여기에 한 줄 붙이기');
+    add.onclick = () => edit(add, '', '여기에 붙일 한 줄', v => { if (!v) return; const x = rec.b[b.k] = rec.b[b.k] || { mine:'', adds:[], old:[] }; x.adds.push({ id: uid(), t: v, at: Date.now() }); touch(rec); syncSoon(); });
+    d.append(add); return d;
+  };
+  card.append(mk('h2', '', BOOKS['재무회계'][+key.split('|')[1]][1]));
+  if (sh.head) { const h = mk('div', 'hd'); h.append(block(sh.head)); card.append(h); }
+  const cs = mk('div', 'cs'); sh.cols.forEach(c => { const d = mk('div'); d.append(mk('h3', '', c.t)); c.b.forEach(b => d.append(block(b))); cs.append(d); }); card.append(cs);
+  if (sh.foot) { const f = mk('div', 'ft'); f.append(block(sh.foot)); card.append(f); }
+  card.append(mk('p', 'lg', '검정·빨강 = 내 손글씨 · 파랑 = 클로드가 더한 것 · 초록 = 문제 풀며 붙인 것')); g.append(card);
+  const keys = new Set(def.br.map(b => b.k)), loose = ps.filter(p => !keys.has(p.br));
+  if (loose.length) { const c = mk('section', 'bd'); c.append(mk('h4', '', '자리를 안 정한 오답')); loose.forEach(p => { const r = mk('div', 'pr'), b = mk('button', 'chip', '자리 고르기'); b.onclick = () => openBr(p.n.qs[0], null, k => { Object.assign(p.n.qs[0], k); touch(p.n); syncSoon(); renderKeep(); }); r.append(mk('b', '', qName(p)), mk('span'), b); c.append(r); }); g.append(c); }
+  if (notes.length) { const d = mk('details', 'bd'); d.append(mk('summary', '', '📒 원래 손글씨 ' + notes.length + '장')); notes.forEach(p => d.append(noteEl({ p, q: p.qs[0] }))); g.append(d); }
+  if (def.draft) { const d = mk('details', 'bd'), t = mk('div', 'wk-top'); d.append(mk('summary', '', '클로드 초안 (T자 · 분개 · 신호)')); t.innerHTML = def.draft.top || ''; d.append(t);   // 코드에 적힌 글만
+    def.draft.br.forEach(b => { const c = mk('div', 'wb'); c.append(mk('h4', '', b.t), mk('div', 'fm', b.f)); (b.s || []).forEach(x => { const r = mk('div', 'sg'); r.append(mk('span', 'q', '『' + x[0] + '』'), mk('span', 'a', '→ ' + x[1])); c.append(r); }); d.append(c); }); g.append(d); }
 }
 $('#bWaku').onclick = () => openList('waku');
 $('#bBoard').onclick = () => { lv.grade = null; openList('board'); };
@@ -1821,7 +1870,9 @@ function renderGrade(g, sub, key) {
 let askAt = null, askBr = null;
 function wakuText(key) {
   const d = defOf(key), rec = extra.find(x => x.id === 'waku|' + key), o = [];
-  if (d) { (d.cols || []).forEach(c => { o.push('[' + c.t + ']'); c.s.forEach(x => o.push(typeof x === 'string' ? x : x.t)); }); branches(key).forEach(b => { o.push('■ ' + b.t + (b.f ? ' : ' + b.f : '')); (b.s || []).forEach(s => o.push('  『' + s[0] + '』 → ' + s[1])); }); }
+  if (d && d.sheet) { const one = b => { o.push((b.n ? b.n + ' ' : '') + b.m + (b.x ? ' = ' + b.x : '')); if (b.fr) o.push('   이자율 = (' + b.fr[0] + ') ÷ (' + b.fr[1] + ')'); (b.r || []).forEach(r => o.push('   · ' + r.t)); };
+    if (d.sheet.head) { o.push('[공통]'); one(d.sheet.head); } d.sheet.cols.forEach(c => { o.push('[' + c.t + ']'); c.b.forEach(one); }); if (d.sheet.foot) one(d.sheet.foot); }
+  else if (d) { (d.cols || []).forEach(c => { o.push('[' + c.t + ']'); c.s.forEach(x => o.push(typeof x === 'string' ? x : x.t)); }); branches(key).forEach(b => { o.push('■ ' + b.t + (b.f ? ' : ' + b.f : '')); (b.s || []).forEach(s => o.push('  『' + s[0] + '』 → ' + s[1])); }); }
   if (rec) Object.values(rec.b).forEach(b => { if (b.mine) o.push('  내 말: ' + b.mine); (b.adds || []).filter(x => !x.off).forEach(x => o.push('  ' + x.t)); });
   return o.join('\n').slice(0, 5000);
 }
