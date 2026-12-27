@@ -275,7 +275,7 @@ button:focus-visible,summary:focus-visible,.ghost:focus-within{outline:2px solid
       문제가 생기면 기존 앱으로 돌아갈 수 있어야 합니다 (사장님 방침 26-10-01).
       서버는 같은 곳·같은 형식을 씁니다.
    ══════════════════════════════════════════════════════════ */
-const APP_VERSION = '2026-12-26-v42';
+const APP_VERSION = '2026-12-27-v43';
 
 /* ── 매장 설정: 원당은 이 덩어리만 바꿔서 만듭니다 ── */
 const STORE = {
@@ -1087,7 +1087,7 @@ const 분차=(at,hh)=>{ const m=s=>+s.slice(0,2)*60+ +s.slice(3,5); return ((m(a
 const 품목수=(글,이름)=>글===이름?0:글.startsWith(이름+' ')&&isFinite(글.slice(이름.length+1))?+글.slice(이름.length+1):null;
 async function 발주넣기(w,liq){
   발주중=true;
-  const 부름=async body=>{ const c=new AbortController(), tm=setTimeout(()=>c.abort(),40000);
+  const 부름=async body=>{ if(window.폰일) 폰일(body); body={...body,pt:window.폰표&&폰표()}; const c=new AbortController(), tm=setTimeout(()=>c.abort(),40000);
     try{ const r=await fetch(STORE.orderGas,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),signal:c.signal}); return await r.json(); }catch(e){ return null; }finally{ clearTimeout(tm); } };
   try{
     if(!LIVE){ console.log('[미리보기] 안 보냄', w.items, liq); await wait(900); w.left.slice().forEach(s=>발주끝(w,s,isDelayed()?'예약':'보냄','화 20:30')); }
@@ -1689,5 +1689,6 @@ if(LIVE){
   document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'){ flushChecks(); flushCart(); } else 새버전확인(); });
 }
 </script>
+<script src="phone.js?v=1"></script>
 </body>
 </html>
