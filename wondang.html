@@ -279,7 +279,7 @@ button:focus-visible,summary:focus-visible,.ghost:focus-within{outline:2px solid
       영수증 부분만 백석 것을 그대로 옮김 (백석에서 영수증을 고치면 여기도 같이 · store-app/APP.md 「원당」)
    서버  식자재 = 원당 발주 GAS (food_order · 바로 발송 · 연중무휴) · 청소 = 마감 GAS 월간(branch wondang) · 영수증 = 손익 GAS (원당점)
    ══════════════════════════════════════════════════════════ */
-const APP_VERSION = '2026-12-27-w15';
+const APP_VERSION = '2026-12-27-w16';
 const STORE = {
   name: '원당', code: 'wondang', branch: 'wondang', receiptStore: '원당점',
   orderGas: 'https://script.google.com/macros/s/AKfycbzy3T6DOFaOY3u35XY57V2LJQP8mdMU4_NSc85qV8Ww2mr1owqGCGB7qGq8RsdYJYZYYg/exec',
@@ -531,7 +531,7 @@ async function turnPushOn(){
     const k=await (await fetch(STORE.pushApi+'?a=vapid')).json(); if(!k.key){ toast('알림 서버가 아직 준비 안 됐습니다'); return; }
     const reg=await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
     const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(k.key)});
-    const r=await fetch(STORE.pushApi+'?a=staffsub',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:STORE.code,sub:sub.toJSON(),device:DEVICE})});
+    const r=await fetch(STORE.pushApi+'?a=staffsub',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:STORE.code,sub:sub.toJSON(),device:DEVICE})}); if(r.ok&&window.폰잇기) 폰잇기();
     if(!r.ok) throw new Error('등록 실패');
     try{ localStorage.setItem('store-push-on','1'); }catch(e){}
     toast('알림을 켰습니다'); rerender();
@@ -772,6 +772,6 @@ if(LIVE){ setTimeout(async()=>{ if(await 새판()) $('#newver').classList.add('s
   setInterval(()=>{ const d=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Seoul'})); if(d.getHours()<8) d.setDate(d.getDate()-1);
     const k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; if(k!==BD_KEY) location.reload(); },60000); }
 </script>
-<script src="phone.js?v=1"></script>
+<script src="phone.js?v=2"></script>
 </body>
 </html>

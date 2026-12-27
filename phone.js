@@ -15,8 +15,10 @@
   }
   window.폰표=()=>P&&P.token||undefined;
   let 마지막=0, 한일={};
+  async function 알림주소(){ try{ const r=await navigator.serviceWorker.getRegistration(), s=r&&await r.pushManager.getSubscription(); return s?s.endpoint:undefined; }catch(e){ return undefined; } }   // 끊으면 매장 알림도 멈추게
+  window.폰잇기=()=>알리기('link');
   async function 알리기(ev){ if(!LIVE||!P||!P.token) return;
-    try{ const j=await api('phoneping',{token:P.token,ev}); const 전=P.state; P.state=j.state==='none'?'off':j.state; if(j.no) P.no=j.no; 저장(); if(전!==P.state){ 그리기(); if(P.state==='ok') toast('✅ 이 폰이 허용됐습니다'); } }catch(e){} }
+    try{ const j=await api('phoneping',{token:P.token,ev,ep:await 알림주소()}); const 전=P.state; P.state=j.state==='none'?'off':j.state; if(j.no) P.no=j.no; 저장(); if(전!==P.state){ 그리기(); if(P.state==='ok') toast('✅ 이 폰이 허용됐습니다'); } }catch(e){} }
   const 이름표=b=>b.type==='food_order'||b.type==='cart_send'?'식자재 발주':b.type==='order'?'고기 발주':b.type==='stock'?'고기 입고':b.type==='holiday_add'?'휴무 넣기':
     b.action==='complete'?'마감 완료':b.action==='completeOpen'?'오픈 완료':b.action==='direct'?'금액 입력':b.action==='toggleMonthly'?'청소 체크':b.base64?'영수증 사진':'';
   window.폰일=b=>{ const n=이름표(b||{}); if(!n||Date.now()-(한일[n]||0)<10*60e3) return; 한일[n]=Date.now(); 알리기(n); };   // 같은 일은 10분에 한 번
@@ -31,7 +33,7 @@
     const b=e.target.closest('#phoneSend'); if(!b||b.disabled) return;
     const name=$('#phoneName').value.trim(); if(!name){ toast('이름을 적어 주세요'); return; }
     b.disabled=true; b.textContent='보내는 중…';
-    try{ const j=await api('phonereq',{code:STORE.code,name,ua:이폰}); P={token:j.token,no:j.no,state:'wait'}; 저장(); closeSheet(); 그리기(); toast('신청했습니다'); window.scrollTo(0,0); }
+    try{ const j=await api('phonereq',{code:STORE.code,name,ua:이폰}); P={token:j.token,no:j.no,state:'wait'}; 저장(); 폰잇기(); closeSheet(); 그리기(); toast('신청했습니다'); window.scrollTo(0,0); }
     catch(er){ b.disabled=false; b.textContent='사용 신청'; toast(/Failed|Load|Network/i.test(er.message)?'인터넷이 끊겼습니다. 다시 눌러 주세요':er.message); }
   });
   그리기(); setTimeout(열림,2500);

@@ -275,7 +275,7 @@ button:focus-visible,summary:focus-visible,.ghost:focus-within{outline:2px solid
       문제가 생기면 기존 앱으로 돌아갈 수 있어야 합니다 (사장님 방침 26-10-01).
       서버는 같은 곳·같은 형식을 씁니다.
    ══════════════════════════════════════════════════════════ */
-const APP_VERSION = '2026-12-27-v44';
+const APP_VERSION = '2026-12-27-v45';
 
 /* ── 매장 설정: 원당은 이 덩어리만 바꿔서 만듭니다 ── */
 const STORE = {
@@ -684,7 +684,7 @@ async function turnPushOn(){
     const k=await (await fetch(STORE.pushApi+'?a=vapid')).json(); if(!k.key){ toast('알림 서버가 아직 준비 안 됐습니다'); return; }
     const reg=await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
     const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(k.key)});
-    const r=await fetch(STORE.pushApi+'?a=staffsub',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:STORE.code,sub:sub.toJSON(),device:DEVICE})});
+    const r=await fetch(STORE.pushApi+'?a=staffsub',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:STORE.code,sub:sub.toJSON(),device:DEVICE})}); if(r.ok&&window.폰잇기) 폰잇기();
     if(!r.ok) throw new Error('등록 실패');
     try{ localStorage.setItem('store-push-on','1'); }catch(e){}
     toast('알림을 켰습니다'); rerender();
@@ -1702,6 +1702,6 @@ if(LIVE){
   document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'){ flushChecks(); flushCart(); } else 새버전확인(); });
 }
 </script>
-<script src="phone.js?v=1"></script>
+<script src="phone.js?v=2"></script>
 </body>
 </html>
