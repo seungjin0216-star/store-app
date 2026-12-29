@@ -279,7 +279,7 @@ button:focus-visible,summary:focus-visible,.ghost:focus-within{outline:2px solid
       영수증 부분만 백석 것을 그대로 옮김 (백석에서 영수증을 고치면 여기도 같이 · store-app/APP.md 「원당」)
    서버  식자재 = 원당 발주 GAS (food_order · 바로 발송 · 연중무휴) · 청소 = 마감 GAS 월간(branch wondang) · 영수증 = 손익 GAS (원당점)
    ══════════════════════════════════════════════════════════ */
-const APP_VERSION = '2026-12-27-w16';
+const APP_VERSION = '2026-12-29-w17';
 const STORE = {
   name: '원당', code: 'wondang', branch: 'wondang', receiptStore: '원당점',
   orderGas: 'https://script.google.com/macros/s/AKfycbzy3T6DOFaOY3u35XY57V2LJQP8mdMU4_NSc85qV8Ww2mr1owqGCGB7qGq8RsdYJYZYYg/exec',
@@ -398,12 +398,12 @@ let ORD = (()=>{ try{ return JSON.parse(localStorage.getItem('wondang-orders')||
 async function loadOrders(){
   if(!LIVE) return;
   const r=await API.jsonp(STORE.orderGas,{action:'orders'},12000);
-  if(r&&r.ok){ ORD=r; try{ localStorage.setItem('wondang-orders',JSON.stringify(r)); }catch(e){} if(cur==='t-home') rHome(); }
+  if(r&&r.ok){ ORD=r; try{ localStorage.setItem('wondang-orders',JSON.stringify(r)); }catch(e){} 발주확인(r); if(cur==='t-home') rHome(); }
 }
 function rHome(){
   const 업체칸 = list => { if(!list||!list.length) return '<div class="row"><span class="main mut">넣은 발주 없음</span></div>';
     const by={}; list.forEach(x=>{ (by[x.supplier]=by[x.supplier]||[]).push(x); });
-    return Object.keys(by).map(k=>{ const s=SUPS.find(z=>z.key===k); return by[k].map(x=>`<div class="row"><span class="main"><b>${s?s.emoji+' ':''}${esc(k)}</b><span class="sub">${esc(x.items)}</span></span><span class="tag ${x.at?'ok':'wait'} num">${esc(x.at||'-')}</span></div>`).join(''); }).join(''); };
+    return Object.keys(by).map(k=>{ const s=SUPS.find(z=>z.key===k); return by[k].map(x=>`<div class="row"><span class="main"><b>${s?s.emoji+' ':''}${esc(k)}</b><span class="sub">${esc(x.items)}</span></span><span class="tag ${x.fail?'warn':x.at?'ok':'wait'} num">${x.fail?'문자 안 감':esc(x.at||'-')}</span></div>`).join(''); }).join(''); };
   const 날 = k => k ? String(k).replace(/^\d\d\./,'').replace('.','/') : '';
   $('#t-home').innerHTML = `
     <h2>📨 오늘 넣은 발주 <small class="mut" style="font-weight:500">${esc(날(ORD&&ORD.today))}</small></h2><div class="list">${ORD?업체칸(ORD.오늘):'<div class="row"><span class="main mut">불러오는 중…</span></div>'}</div>
@@ -430,6 +430,9 @@ async function readMeat(){
   const st=시분(r.stock);
   const 방금보냄 = S.meat.sentAt && Date.now()-S.meat.sentAt < 10*60e3;
   if(!st && 방금보냄){ S.meat.sent=null; S.meat.fail=true; save(); if(cur==='t-meat') rMeat(); toast('⚠️ 입고가 서버에 안 들어갔습니다 — 다시 보내 주세요'); return; }
+  /* 26-12-29 고쳐 보낸 것이 안 들어가면 앞 시각이 그대로 와서 「보냄」처럼 보였음 → 누른 시각보다 3분 넘게 앞이면 안 들어간 것 */
+  const 분=t=>{ const m=String(t).match(/(\d{1,2})\s*[:시]\s*(\d{2})/); return m?+m[1]*60+ +m[2]:null; }, 앞것 = 방금보냄 && S.meat.wasFix && 분(st)!==null && ((분(hhmm())-분(st)+1440)%1440)*60e3 > Date.now()-S.meat.sentAt+3*60e3;
+  if(앞것){ const 처음=!S.meat.fail; S.meat.sent=st; S.meat.fail=true; save(); if(cur==='t-meat') rMeat(); if(처음) toast('⚠️ 고친 입고가 서버에 안 들어갔습니다 — 다시 보내 주세요'); return; }
   if(st) S.meat.fail=false;
   /* 🔔 26-11-16 사장님 「매장통합앱(사장, 원당)에서 알림 · 몇 일 몇 시 입고가 들어왔다고」 — 서버에 들어온 것을 확인한 뒤에만 사장앱으로 (같은 날·같은 시각 한 번 · 서버가 막음) */
   if(st && 방금보냄 && S.meat.notified!==st && LIVE){ S.meat.notified=st;
@@ -441,7 +444,7 @@ function meatMsg(){ const m=S.meat, d=`${BD.getMonth()+1}/${BD.getDate()}(${DAY[
   return `[원당 고기 입고] ${d}\n곱창 ${m.gc}보 · 대창 ${m.dc}보 · 막창 ${m.mc}보\n박스 ${m.box}개${m.extras.length?'\n기타: '+m.extras.join(', '):''}`; }
 function rMeat(){
   const m=S.meat, 칸=(k,l,u)=>`<div class="row"><span class="main">${l}</span><span class="qty"><button data-act="mq" data-k="${k}" data-d="-1" aria-label="${l} 줄이기">−</button><output class="num">${m[k]}</output><button data-act="mq" data-k="${k}" data-d="1" aria-label="${l} 늘리기">+</button></span><span class="mut" style="width:18px">${u}</span></div>`;
-  $('#t-meat').innerHTML = (m.fail&&!m.sent?`<div class="banner red"><span class="em">⚠️</span><div><b>입고가 서버에 안 들어갔습니다</b><span>인터넷이 끊겼을 수 있습니다. 수량을 확인하고 「입고 보내기」를 다시 눌러 주세요</span></div></div>`:'') + (m.sent?`<div class="banner green"><span class="em">✅</span><div><b>오늘 입고 보냄 · ${esc(m.sent)}</b><span>잘못 넣었으면 고쳐서 다시 보내세요. 앞 것 대신 이것으로 잡힙니다</span></div></div>`:'')
+  $('#t-meat').innerHTML = (m.fail?`<div class="banner red"><span class="em">⚠️</span><div><b>${m.sent?'고친 ':''}입고가 서버에 안 들어갔습니다</b><span>인터넷이 끊겼을 수 있습니다. 수량을 확인하고 「입고 보내기」를 다시 눌러 주세요</span></div></div>`:'') + (m.sent?`<div class="banner green"><span class="em">✅</span><div><b>오늘 입고 보냄 · ${esc(m.sent)}</b><span>잘못 넣었으면 고쳐서 다시 보내세요. 앞 것 대신 이것으로 잡힙니다</span></div></div>`:'')
     + `<h2>오늘 들어온 고기</h2><p class="hint">실제로 받은 수량을 적어 주세요.</p>
     <div class="list">${칸('gc','곱창','보')}${칸('dc','대창','보')}${칸('mc','막창','보')}${칸('box','박스','개')}</div>
     <h2>기타 입고</h2><div class="chips">${MEAT_EXTRAS.map(x=>`<button class="chip" data-act="mx" data-v="${x}" aria-pressed="${m.extras.includes(x)}">${x}</button>`).join('')}</div>
@@ -460,10 +463,10 @@ function 문자들(){ return SUPS.map(s=>{ const its=s.items.filter(i=>qOf(s.key
 function rFood(){
   const f=S.food, sup=supOf(f.sup), 나감=Object.keys(f.sent||{});
   $('#t-food').innerHTML = `
-    ${나감.length?`<div class="banner green"><span class="em">📨</span><div><b>오늘 보낸 발주</b><span>${나감.map(k=>`${supOf(k).emoji} ${k} ${f.sent[k]}`).join(' · ')}</span></div></div>`:''}
+    ${발주띠()}${나감.length?`<div class="banner green"><span class="em">📨</span><div><b>오늘 보낸 발주</b><span>${나감.map(k=>`${supOf(k).emoji} ${k} ${f.sent[k]}`).join(' · ')}</span></div></div>`:''}
     <div class="supbar" role="group" aria-label="업체">${SUPS.map(s=>{const n=supCount(s);return `<button class="${f.sent[s.key]?'sent':''}" data-act="sup" data-v="${s.key}" aria-pressed="${s.key===f.sup}">${s.emoji} ${s.key}${n?`<span class="cnt num">${n}</span>`:''}</button>`;}).join('')}</div>
     <div class="list">${sup.items.map(it=>{ const q=qOf(sup.key,it); return `<div class="row"><span class="main">${esc(it)}</span><span class="qty"><button data-act="fq" data-k="${esc(sup.key+':'+it)}" data-d="-1" aria-label="${esc(it)} 줄이기">−</button><output class="num">${q}</output><button data-act="fq" data-k="${esc(sup.key+':'+it)}" data-d="1" aria-label="${esc(it)} 늘리기">+</button></span></div>`; }).join('')}</div>
-    <button class="big-btn" data-act="fpreview" ${문자들().length?'':'disabled'}>발주 보내기 (${문자들().length}곳)</button>
+    <button class="big-btn" data-act="fpreview" ${문자들().length&&!f.wait?'':'disabled'}>${f.wait?'앞 발주 확인 중…':`발주 보내기 (${문자들().length}곳)`}</button>
     <p class="hint" style="text-align:center;margin-top:10px">원당은 연중무휴 · 누르면 바로 업체로 나갑니다 · ${배달날()} 받음</p>`;
 }
 function 미리보기(){
@@ -474,14 +477,46 @@ function 미리보기(){
 /* 📏 26-12-14 주류 발주 「계속 실패」 — 짧은 문자(SMS)는 90바이트까지 · 주류는 품목이 많아 100바이트 → 문자 회사가 거절. 길면 긴 문자(LMS)로 */
 const 바이트 = t=>[...String(t)].reduce((n,c)=>n+(c.charCodeAt(0)>127?2:1),0);
 async function 보내기(b){
-  const ms=문자들(); if(!ms.length) return; const sig='food:'+ms.map(m=>m.body).join('|');
-  if(recentSame(sig)){ closeSheet(); toast('방금 똑같은 발주가 이미 나갔습니다'); return; }
-  b.disabled=true; markSent(sig);
-  // ⚠️ 답장을 기다리지 않음 (no-cors) — 기다리다 「실패」를 보고 또 누르면 문자가 두 번 감 (9/17 주류 6통 사고)
-  API.post(STORE.orderGas,{type:'food_order',branch:'wondang',delay_to_tuesday:false,messages:ms.map(m=>({supplier:m.supplier,phone:'',body:m.body,channel:바이트(m.body)>90?'LMS':'SMS',items:m.items}))}).catch(()=>toast('⚠️ 인터넷이 끊겨 못 보냈을 수 있습니다'));
-  const t=hhmm(); ms.forEach(m=>{ S.food.sent[m.supplier]=t; SUPS.find(s=>s.key===m.supplier).items.forEach(i=>delete S.food.cart[m.supplier+':'+i]); });
-  save(); closeSheet(); rerender(); toast(`📨 ${ms.map(m=>m.supplier).join('·')} 발주 보냄`); setTimeout(loadOrders,5000);
+  const ms=문자들(); if(!ms.length||b.disabled) return; b.disabled=true;
+  if(S.food.wait){ closeSheet(); toast('앞의 발주를 확인하는 중입니다'); return; }
+  S.food.miss=null; S.food.fail=null;
+  const w=S.food.wait={t:Date.now(),hh:hhmm(),left:ms.map(m=>m.supplier),items:Object.fromEntries(ms.map(m=>[m.supplier,m.items]))};
+  save(); closeSheet(); rerender();
+  발주넣기(w,{type:'food_order',branch:'wondang',delay_to_tuesday:false,messages:ms.map(m=>({supplier:m.supplier,phone:'',body:m.body,channel:바이트(m.body)>90?'LMS':'SMS',items:m.items}))});
 }
+/* 📨 26-12-29 「보냄」은 **서버에 기록이 있을 때만** (백석 v42 와 같은 방식 · 사장님 「안 가진 거면 아예 앱에 기록이 안 되어야 하는 거 아닌가?」)
+   누르면 「확인 중」(food.wait) → 서버 답, 못 받으면 ?action=orders 의 오늘 기록에서 같은 업체·같은 품목·누른 시각 뒤를 찾음
+   🔴 「실패」라고 단정하지 않음 · 저절로 다시 보내지 않음 (9/17 주류 6통) · 확인된 업체만 바구니에서 뺌
+   ⚠️ 「안 들어감」은 60초 지나고 서버를 **읽었을 때만** · 그 뒤에 기록이 보이면 「보냄」으로 고침 */
+let 발주중=false;
+async function 발주넣기(w,body){
+  발주중=true; let j=null;
+  if(!LIVE){ await new Promise(r=>setTimeout(r,900)); j={results:w.left.map(s=>({supplier:s,ok:true}))}; }
+  else { if(window.폰일) 폰일(body); const c=new AbortController(), tm=setTimeout(()=>c.abort(),40000);
+    try{ j=await (await fetch(STORE.orderGas,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,pt:window.폰표&&폰표()}),signal:c.signal})).json(); }catch(e){}finally{ clearTimeout(tm); } }
+  발주중=false;
+  ((j&&j.results)||[]).forEach(x=>{ if(!x.skipped) 발주끝(w,x.supplier,x.ok); });   /* skipped = 10분 안 같은 것 → 기록으로 확인 */
+  save(); rerender(); loadOrders();
+  if(S.food.wait){ [8000,20000,40000].forEach(ms=>setTimeout(()=>{ if(S.food.wait) loadOrders(); },ms)); setTimeout(()=>{ if(S.food.wait) loadOrders(); },Math.max(0,w.t+61000-Date.now())); }
+}
+function 발주끝(w,sup,됨){
+  if(!w.left.includes(sup)) return; w.left=w.left.filter(x=>x!==sup);
+  if(됨){ S.food.sent[sup]=w.hh; w.items[sup].forEach(g=>{ const n=g.lastIndexOf(' '), k=sup+':'+g.slice(0,n), 남=(S.food.cart[k]||0)-(+g.slice(n+1)||0); if(남>0) S.food.cart[k]=남; else delete S.food.cart[k]; }); }   /* 확인하는 사이 더 담은 수량은 남김 */
+  else S.food.fail=[...new Set([...(S.food.fail||[]),sup])];
+  if(!w.left.length){ S.food.wait=S.food.miss=null; toast(S.food.fail?'⚠️ 문자가 안 간 업체가 있습니다':'📨 발주 보냄'); }
+}
+function 발주확인(r){
+  const w=S.food.wait||S.food.miss; if(!w||발주중) return;
+  const 분=t=>+t.slice(0,2)*60+ +t.slice(3,5), 차=at=>((분(at)-분(w.hh)+2160)%1440)-720;
+  w.left.slice().forEach(sup=>{ const 글=w.items[sup].join(', ');
+    const x=(r.오늘||[]).filter(e=>e.supplier===sup&&e.items===글&&/^\d\d:\d\d/.test(e.at)&&차(e.at)>=-11).pop(); if(x) 발주끝(w,sup,!x.fail); });
+  if(S.food.wait&&w.left.length&&Date.now()-w.t>=60000){ S.food.miss=w; S.food.wait=null; toast('⚠️ 발주가 아직 안 들어갔습니다 — 다시 확인해 주세요'); try{ navigator.vibrate&&navigator.vibrate([80,50,80]); }catch(e){} }
+  save(); if(cur==='t-food') rerender();
+}
+function 발주띠(){ const f=S.food, 이름=a=>a.map(esc).join('·'), 띠=(색,em,b,s)=>`<div class="banner ${색}"><span class="em">${em}</span><div><b>${b}</b><span>${s}</span></div></div>`;
+  return (f.wait?띠('warn','⏳',`${이름(f.wait.left)} 발주 확인 중`,'서버에 들어갔는지 보고 있습니다. 확인되면 「보낸 발주」로 바뀝니다'):'')
+    +(f.miss?띠('red','⚠️',`${이름(f.miss.left)} 발주가 아직 안 들어갔습니다`,`${f.miss.hh}에 눌렀지만 서버에 기록이 없습니다. 담은 것은 그대로 있습니다. 인터넷을 확인하고 다시 보내 주세요`):'')
+    +(f.fail?띠('red','⚠️',`${이름(f.fail)}에 문자가 안 갔습니다`,'담은 것은 그대로 있습니다. 다시 보내거나 업체에 전화해 주세요. 전화로 주문했으면 수량을 0으로 바꿔 주세요'):''); }
 
 /* ══════════════ 🧽 청소 체크 ══════════════
    서버 = 마감 GAS 「월간」 (branch wondang) — 두 폰이 같은 체크를 봄
@@ -697,7 +732,7 @@ document.addEventListener('click', async e=>{
     case 'msendok': { if(b.disabled) break; b.disabled=true; const m=S.meat;
       const body={type:'stock',branch:'wondang',gc:m.gc,dc:m.dc,mc:m.mc,bs:m.box,extras:m.extras.slice(),date:BD_KEY};
       const sig='meat:'+JSON.stringify(body);
-      if(recentSame(sig)){ closeSheet(); toast('방금 똑같은 내용이 이미 들어갔습니다'); break; }
+      if(recentSame(sig)&&!m.fail){ closeSheet(); toast(Date.now()-(m.sentAt||0)<60000?'방금 누른 것을 확인하는 중입니다':'방금 똑같은 내용이 이미 들어갔습니다'); break; }   /* 26-12-29 안 들어간 것(fail)은 바로 다시 보낼 수 있게 */
       m.last=[['gc','곱창'],['dc','대창'],['mc','막창'],['box','박스']].filter(([k])=>m[k]).map(([k,l])=>l+m[k]).concat(m.extras).join(' · '); m.wasFix=!!m.sent;
       markSent(sig); m.sent=hhmm(); m.sentAt=Date.now(); m.fail=false; meatOp=Date.now(); setTimeout(readMeat,21000); setTimeout(readMeat,60000); save(); closeSheet(); rMeat(); toast('🥩 입고 보냄 · 20초 뒤 서버 확인');
       API.post(STORE.orderGas, body).catch(()=>toast('⚠️ 인터넷이 끊겨 못 보냈을 수 있습니다. 20초 뒤 상태를 보세요'));
@@ -768,7 +803,7 @@ document.body.insertAdjacentHTML('beforeend', `<div id="pickers" hidden>${DOC_TY
 $('#dateLabel').textContent=`원당점 · ${BD.getMonth()+1}월 ${BD.getDate()}일 ${DAY[BD.getDay()]}요일 · ${APP_VERSION}`;
 if(LIVE) $('#modePill').hidden=true;
 go('t-home');
-if(LIVE){ setTimeout(async()=>{ if(await 새판()) $('#newver').classList.add('show'); },5000); setInterval(async()=>{ if(document.visibilityState==='visible'&&await 새판()) $('#newver').classList.add('show'); },10*60000); loadClean(); setInterval(()=>{ if(document.visibilityState==='visible'&&cur==='t-home') loadOrders(); },60000); setTimeout(뒤확인,8000); setInterval(()=>{ if(document.visibilityState==='visible') 뒤확인(); },60000);
+if(LIVE){ setTimeout(async()=>{ if(await 새판()) $('#newver').classList.add('show'); },5000); setInterval(async()=>{ if(document.visibilityState==='visible'&&await 새판()) $('#newver').classList.add('show'); },10*60000); loadClean(); setInterval(()=>{ if(document.visibilityState==='visible'&&(cur==='t-home'||S.food.miss)) loadOrders(); },60000); setInterval(()=>{ if(document.visibilityState==='visible'&&S.food.wait) loadOrders(); },20000); if(S.food.wait||S.food.miss) loadOrders(); setTimeout(뒤확인,8000); setInterval(()=>{ if(document.visibilityState==='visible') 뒤확인(); },60000);
   setInterval(()=>{ const d=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Seoul'})); if(d.getHours()<8) d.setDate(d.getDate()-1);
     const k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; if(k!==BD_KEY) location.reload(); },60000); }
 </script>
